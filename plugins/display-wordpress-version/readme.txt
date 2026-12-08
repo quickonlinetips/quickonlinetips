@@ -2,9 +2,9 @@
 Contributors: pchere
 Tags: powered by wordpress, wordpress version, footer, footer credits, version check
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,10 @@ Yes, with the `quick_wp_version_line` filter.
 
 Please use the support forum on WordPress.org, or the plugin page above.
 
+= Can you customize this plugin for my site? =
+
+Yes. If you need a change the settings don't cover, [we can customize it for you](https://www.quickonlinetips.com/archives/hire-us/).
+
 == Screenshots ==
 
 1. Settings show your installed and latest WordPress version, and what the line says, with a live preview.
@@ -99,6 +103,12 @@ Please use the support forum on WordPress.org, or the plugin page above.
 4. The line in the footer of a real site, under the copyright, using the QuickPress theme.
 
 == Changelog ==
+
+= 2.0.1 =
+* Tested with WordPress 7.2.
+* Settings page: a small help box under the Save button with links to the support forum, ratings, more QOT plugins and our customization service.
+* Plugins screen: a Support link next to Settings.
+* Nothing changes on your site.
 
 = 2.0 =
 * 2026 refresh of the plugin first released in 2007, with far more control over the line.
@@ -124,6 +134,9 @@ Please use the support forum on WordPress.org, or the plugin page above.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Tested with WordPress 7.2. Adds a small help box and a Support link. Nothing changes on your site.
 
 = 2.0 =
 New settings page with version check, more display choices, shortcode and widget. The line now shows Powered by WordPress without the number by default, and appears at the bottom of every page. Change both in Settings > Quick WordPress Version.

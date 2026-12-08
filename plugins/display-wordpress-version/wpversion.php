@@ -3,7 +3,7 @@
  * Plugin Name:       Quick WordPress Version
  * Plugin URI:        https://www.quickonlinetips.com/archives/display-wordpress-version-plugin/
  * Description:       A simple "Powered by WordPress" line for your site, with or without the version number. Shows your installed and latest WordPress version in Settings.
- * Version:           2.0
+ * Version:           2.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -487,6 +487,8 @@ add_action( 'admin_menu', 'quick_wp_version_add_page' );
  * @return string[]
  */
 function quick_wp_version_action_links( $links ) {
+	$links = (array) $links;
+	array_unshift( $links, '<a href="' . esc_url( 'https://wordpress.org/support/plugin/display-wordpress-version/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Support', 'display-wordpress-version' ) . '</a>' );
 	array_unshift(
 		$links,
 		'<a href="' . esc_url( admin_url( 'options-general.php?page=quick-wp-version' ) ) . '">' . esc_html__( 'Settings', 'display-wordpress-version' ) . '</a>'
@@ -496,12 +498,31 @@ function quick_wp_version_action_links( $links ) {
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'quick_wp_version_action_links' );
 
 /**
+ * The quiet help box under the Save button: support forum, rating, the rest
+ * of the QOT plugin family and our customization service. No banners or notices.
+ */
+function quick_wp_version_help_box() {
+	$links = array(
+		'https://wordpress.org/support/plugin/display-wordpress-version/'         => __( 'Ask in the support forum', 'display-wordpress-version' ),
+		'https://wordpress.org/support/plugin/display-wordpress-version/reviews/' => __( 'Rate it', 'display-wordpress-version' ),
+		'https://www.quickonlinetips.com/archives/wordpress-plugins/' => __( 'More QOT plugins', 'display-wordpress-version' ),
+	);
+	$out = array();
+	foreach ( $links as $url => $label ) {
+		$out[] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
+	}
+	echo '<div class="qwv-help"><p><strong>' . esc_html__( 'Need help?', 'display-wordpress-version' ) . '</strong> ' . implode( ' &middot; ', $out ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+	echo '<p>' . esc_html__( 'Want it changed to suit your site?', 'display-wordpress-version' ) . ' <a href="' . esc_url( 'https://www.quickonlinetips.com/archives/hire-us/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'We can customize it for you.', 'display-wordpress-version' ) . '</a></p></div>';
+}
+
+/**
  * On the settings page only: a few lines of CSS for the cards,
  * and a small script so the preview follows the choices as you click.
  */
 function quick_wp_version_admin_assets() {
-	wp_register_style( 'quick-wp-version-admin', false, array(), '2.0' );
+	wp_register_style( 'quick-wp-version-admin', false, array(), '2.0.1' );
 	wp_enqueue_style( 'quick-wp-version-admin' );
+	wp_add_inline_style( 'quick-wp-version-admin', '.qwv-help{max-width:640px;margin:8px 0 0;padding:10px 14px;border-left:4px solid #72aee6;background:#fff;color:#50575e;font-size:13px;line-height:1.7}.qwv-help p{margin:0}.qwv-help strong{color:#1d2327}.qwv-help a{white-space:nowrap}' );
 	wp_add_inline_style(
 		'quick-wp-version-admin',
 		// Wrap in reverse: side by side, the preview sits on the right; when the screen is too narrow
@@ -622,7 +643,7 @@ JS;
 
 	$version = (string) get_bloginfo( 'version' );
 
-	wp_register_script( 'quick-wp-version-admin', false, array(), '2.0', true );
+	wp_register_script( 'quick-wp-version-admin', false, array(), '2.0.1', true );
 	wp_enqueue_script( 'quick-wp-version-admin' );
 	wp_add_inline_script(
 		'quick-wp-version-admin',
@@ -848,6 +869,7 @@ function quick_wp_version_render_page() {
 			</div>
 
 			<?php submit_button(); ?>
+			<?php quick_wp_version_help_box(); ?>
 		</form>
 
 		<div class="qwv-card qwv-c5 qwv-other">

@@ -3,7 +3,7 @@
  * Plugin Name:       Quick Feed Copyright
  * Plugin URI:        https://www.quickonlinetips.com/archives/simple-feed-copyright-wordpress-plugin/
  * Description:       Adds a copyright notice and a link back to the original article at the end of every post in your RSS and Atom feeds, so copied feeds still credit you. Choose the wording, or write your own.
- * Version:           2.0
+ * Version:           2.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -498,8 +498,9 @@ function simple_feed_copyright_admin_assets() {
 		'.qfc-reader p{margin:10px 0}.qfc-reader ul{margin:6px 0 10px 20px;list-style:disc}.qfc-reader li{margin:2px 0}' .
 		'@media (max-width:1139px){.qfc-wrap{gap:20px}.qfc-side{position:static}}';
 
-	wp_register_style( 'simple-feed-copyright-admin', false, array(), '2.0' );
+	wp_register_style( 'simple-feed-copyright-admin', false, array(), '2.0.1' );
 	wp_enqueue_style( 'simple-feed-copyright-admin' );
+	wp_add_inline_style( 'simple-feed-copyright-admin', '.qfc-help{max-width:640px;margin:8px 0 0;padding:10px 14px;border-left:4px solid #72aee6;background:#fff;color:#50575e;font-size:13px;line-height:1.7}.qfc-help p{margin:0}.qfc-help strong{color:#1d2327}.qfc-help a{white-space:nowrap}' );
 	wp_add_inline_style( 'simple-feed-copyright-admin', $css );
 
 	// Everything the preview needs to build the notice the same way the feed does.
@@ -658,7 +659,7 @@ function simple_feed_copyright_admin_assets() {
 } )();
 JS;
 
-	wp_register_script( 'simple-feed-copyright-admin', false, array(), '2.0', true );
+	wp_register_script( 'simple-feed-copyright-admin', false, array(), '2.0.1', true );
 	wp_enqueue_script( 'simple-feed-copyright-admin' );
 	wp_add_inline_script( 'simple-feed-copyright-admin', 'window.qfcData = ' . wp_json_encode( $data ) . ';' . $script );
 }
@@ -875,6 +876,7 @@ function simple_feed_copyright_render_page() {
 				</div>
 
 				<?php submit_button(); ?>
+				<?php simple_feed_copyright_help_box(); ?>
 			</form>
 
 			<div class="qfc-side qfc-card qfc-preview">
@@ -910,11 +912,31 @@ function simple_feed_copyright_render_page() {
  * @return string[]
  */
 function simple_feed_copyright_action_links( $links ) {
+	$links = (array) $links;
+	array_unshift( $links, '<a href="' . esc_url( 'https://wordpress.org/support/plugin/simple-feed-copyright/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Support', 'simple-feed-copyright' ) . '</a>' );
 	$url = admin_url( 'options-general.php?page=simple-feed-copyright' );
 	array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'simple-feed-copyright' ) . '</a>' );
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'simple_feed_copyright_action_links' );
+
+/**
+ * The quiet help box under the Save button: support forum, rating, the rest
+ * of the QOT plugin family and our customization service. No banners or notices.
+ */
+function simple_feed_copyright_help_box() {
+	$links = array(
+		'https://wordpress.org/support/plugin/simple-feed-copyright/'         => __( 'Ask in the support forum', 'simple-feed-copyright' ),
+		'https://wordpress.org/support/plugin/simple-feed-copyright/reviews/' => __( 'Rate it', 'simple-feed-copyright' ),
+		'https://www.quickonlinetips.com/archives/wordpress-plugins/' => __( 'More QOT plugins', 'simple-feed-copyright' ),
+	);
+	$out = array();
+	foreach ( $links as $url => $label ) {
+		$out[] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
+	}
+	echo '<div class="qfc-help"><p><strong>' . esc_html__( 'Need help?', 'simple-feed-copyright' ) . '</strong> ' . implode( ' &middot; ', $out ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+	echo '<p>' . esc_html__( 'Want it changed to suit your site?', 'simple-feed-copyright' ) . ' <a href="' . esc_url( 'https://www.quickonlinetips.com/archives/hire-us/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'We can customize it for you.', 'simple-feed-copyright' ) . '</a></p></div>';
+}
 
 /**
  * When someone deletes the plugin, remove its saved settings too.

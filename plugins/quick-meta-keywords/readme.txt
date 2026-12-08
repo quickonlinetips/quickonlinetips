@@ -2,9 +2,9 @@
 Contributors: pchere
 Tags: meta keywords, keywords, meta tags, categories, tags
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,12 +96,22 @@ Yes. The `quick_meta_keywords` filter receives the list of keywords and the post
 
 Please use the support forum on WordPress.org, or the plugin page above.
 
+= Can you customize this plugin for my site? =
+
+Yes. If you need a change the settings don't cover, [we can customize it for you](https://www.quickonlinetips.com/archives/hire-us/).
+
 == Screenshots ==
 
 1. The settings page: choose categories, tags and extra keywords, and see a live preview of the tag for any recent post.
 2. The META keywords tag in a post's page source.
 
 == Changelog ==
+
+= 2.0.1 =
+* Tested with WordPress 7.2.
+* Settings page: a small help box under the Save button with links to the support forum, ratings, more QOT plugins and our customization service.
+* Plugins screen: a Support link next to Settings.
+* Nothing changes on your site.
 
 = 2.0 =
 * 2026 refresh of the plugin first released in 2007, with far more control over the tag.
@@ -124,6 +134,9 @@ Please use the support forum on WordPress.org, or the plugin page above.
 * First release.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Tested with WordPress 7.2. Adds a small help box and a Support link. Nothing changes on your site.
 
 = 2.0 =
 Big update: a settings page with live preview, tags as keywords, and your own extra keywords. Tags are now included by default; turn them off under Settings > Quick META Keywords if you prefer categories only.

@@ -3,7 +3,7 @@
  * Plugin Name:       Quick META Keywords
  * Plugin URI:        https://www.quickonlinetips.com/archives/quick-meta-keywords-wordpress-plugin/
  * Description:       Adds a META keywords tag to your posts, made from their categories and tags, plus any keywords you add. Choose what goes in and see a live preview under Settings > Quick META Keywords.
- * Version:           2.0
+ * Version:           2.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -262,8 +262,9 @@ function quick_meta_keywords_preview_posts() {
  * Styles and the live preview script, on the settings page only.
  */
 function quick_meta_keywords_admin_assets() {
-	wp_register_style( 'quick-meta-keywords-admin', false, array(), '2.0' );
+	wp_register_style( 'quick-meta-keywords-admin', false, array(), '2.0.1' );
 	wp_enqueue_style( 'quick-meta-keywords-admin' );
+	wp_add_inline_style( 'quick-meta-keywords-admin', '.qmk-help{max-width:640px;margin:8px 0 0;padding:10px 14px;border-left:4px solid #72aee6;background:#fff;color:#50575e;font-size:13px;line-height:1.7}.qmk-help p{margin:0}.qmk-help strong{color:#1d2327}.qmk-help a{white-space:nowrap}' );
 	wp_add_inline_style(
 		'quick-meta-keywords-admin',
 		// Wrap in reverse: side by side, the preview sits on the right; when the screen is too narrow
@@ -373,7 +374,7 @@ function quick_meta_keywords_admin_assets() {
 } )();
 JS;
 
-	wp_register_script( 'quick-meta-keywords-admin', false, array(), '2.0', true );
+	wp_register_script( 'quick-meta-keywords-admin', false, array(), '2.0.1', true );
 	wp_enqueue_script( 'quick-meta-keywords-admin' );
 	wp_add_inline_script(
 		'quick-meta-keywords-admin',
@@ -512,6 +513,7 @@ function quick_meta_keywords_render_page() {
 			</div>
 
 			<?php submit_button(); ?>
+			<?php quick_meta_keywords_help_box(); ?>
 		</form>
 
 		<div class="qmk-side qmk-card qmk-preview">
@@ -531,11 +533,31 @@ function quick_meta_keywords_render_page() {
  * @return string[]
  */
 function quick_meta_keywords_action_links( $links ) {
+	$links = (array) $links;
+	array_unshift( $links, '<a href="' . esc_url( 'https://wordpress.org/support/plugin/quick-meta-keywords/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Support', 'quick-meta-keywords' ) . '</a>' );
 	$url = admin_url( 'options-general.php?page=quick-meta-keywords' );
 	array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'quick-meta-keywords' ) . '</a>' );
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'quick_meta_keywords_action_links' );
+
+/**
+ * The quiet help box under the Save button: support forum, rating, the rest
+ * of the QOT plugin family and our customization service. No banners or notices.
+ */
+function quick_meta_keywords_help_box() {
+	$links = array(
+		'https://wordpress.org/support/plugin/quick-meta-keywords/'         => __( 'Ask in the support forum', 'quick-meta-keywords' ),
+		'https://wordpress.org/support/plugin/quick-meta-keywords/reviews/' => __( 'Rate it', 'quick-meta-keywords' ),
+		'https://www.quickonlinetips.com/archives/wordpress-plugins/' => __( 'More QOT plugins', 'quick-meta-keywords' ),
+	);
+	$out = array();
+	foreach ( $links as $url => $label ) {
+		$out[] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
+	}
+	echo '<div class="qmk-help"><p><strong>' . esc_html__( 'Need help?', 'quick-meta-keywords' ) . '</strong> ' . implode( ' &middot; ', $out ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+	echo '<p>' . esc_html__( 'Want it changed to suit your site?', 'quick-meta-keywords' ) . ' <a href="' . esc_url( 'https://www.quickonlinetips.com/archives/hire-us/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'We can customize it for you.', 'quick-meta-keywords' ) . '</a></p></div>';
+}
 
 /**
  * When someone deletes the plugin, remove its saved settings too.

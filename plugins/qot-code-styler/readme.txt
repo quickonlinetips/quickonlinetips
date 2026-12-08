@@ -2,9 +2,9 @@
 Contributors: pchere
 Tags: code, syntax highlighting, code block, copy button, dark mode
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,8 @@ It works with the standard WordPress Code block and classic `<pre>` code, so the
 * No special block or shortcode, so nothing breaks if you ever switch it off. Your code simply goes back to your theme's style.
 
 Made by Quick Online Tips, tech help that works since 2004. See the [QOT Code Styler plugin page](https://www.quickonlinetips.com/archives/qot-code-styler-wordpress-plugin/) for more.
+
+For more help running a WordPress blog, see our [blogging guides](https://www.quickonlinetips.com/archives/category/blogging/).
 
 == Installation ==
 
@@ -86,6 +88,10 @@ No. It adds one small stylesheet and one tiny script, only on pages that show co
 
 Please use the support forum on WordPress.org, or the plugin page above.
 
+= Can you customize this plugin for my site? =
+
+Yes. If you need a change the settings don't cover, [we can customize it for you](https://www.quickonlinetips.com/archives/hire-us/).
+
 == Screenshots ==
 
 1. A code block with syntax colours and the Copy button, in the Dark look.
@@ -95,5 +101,16 @@ Please use the support forum on WordPress.org, or the plugin page above.
 
 == Changelog ==
 
+= 1.0.1 =
+* Tested with WordPress 7.2.
+* Settings page: a small help box under the Save button with links to the support forum, ratings, more QOT plugins and our customization service.
+* Plugins screen: a Support link next to Settings.
+* Nothing changes on your site.
+
 = 1.0 =
 * First release.
+
+== Upgrade Notice ==
+
+= 1.0.1 =
+Tested with WordPress 7.2. Adds a small help box and a Support link. Nothing changes on your site.

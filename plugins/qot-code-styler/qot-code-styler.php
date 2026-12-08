@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Code Styler
  * Plugin URI:        https://www.quickonlinetips.com/archives/qot-code-styler-wordpress-plugin/
  * Description:       Code windows with syntax colours and a Copy button, plus clean inline code and keyboard keys. Dark, light or automatic. Tiny, no outside library.
- * Version:           1.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -394,6 +394,7 @@ function qot_code_styler_admin_assets() {
 		array(),
 		(string) filemtime( $dir . 'qot-code-styler.css' )
 	);
+	wp_add_inline_style( 'qot-code-styler', '.qcs-help{max-width:640px;margin:8px 0 0;padding:10px 14px;border-left:4px solid #72aee6;background:#fff;color:#50575e;font-size:13px;line-height:1.7}.qcs-help p{margin:0}.qcs-help strong{color:#1d2327}.qcs-help a{white-space:nowrap}' );
 	wp_add_inline_style(
 		'qot-code-styler',
 		'#qcs-preview pre{margin:0}#qcs-preview .qcs-copy{cursor:default}' .
@@ -592,6 +593,7 @@ function qot_code_styler_render_page() {
 				</div>
 
 				<?php submit_button(); ?>
+				<?php qot_code_styler_help_box(); ?>
 			</form>
 
 			<div class="qcs-side qcs-card qcs-preview">
@@ -619,11 +621,31 @@ function qot_code_styler_render_page() {
  * @return string[]
  */
 function qot_code_styler_action_links( $links ) {
+	$links = (array) $links;
+	array_unshift( $links, '<a href="' . esc_url( 'https://wordpress.org/support/plugin/qot-code-styler/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Support', 'qot-code-styler' ) . '</a>' );
 	$url = admin_url( 'options-general.php?page=qot-code-styler' );
 	array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'qot-code-styler' ) . '</a>' );
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'qot_code_styler_action_links' );
+
+/**
+ * The quiet help box under the Save button: support forum, rating, the rest
+ * of the QOT plugin family and our customization service. No banners or notices.
+ */
+function qot_code_styler_help_box() {
+	$links = array(
+		'https://wordpress.org/support/plugin/qot-code-styler/'         => __( 'Ask in the support forum', 'qot-code-styler' ),
+		'https://wordpress.org/support/plugin/qot-code-styler/reviews/' => __( 'Rate it', 'qot-code-styler' ),
+		'https://www.quickonlinetips.com/archives/wordpress-plugins/' => __( 'More QOT plugins', 'qot-code-styler' ),
+	);
+	$out = array();
+	foreach ( $links as $url => $label ) {
+		$out[] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
+	}
+	echo '<div class="qcs-help"><p><strong>' . esc_html__( 'Need help?', 'qot-code-styler' ) . '</strong> ' . implode( ' &middot; ', $out ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+	echo '<p>' . esc_html__( 'Want it changed to suit your site?', 'qot-code-styler' ) . ' <a href="' . esc_url( 'https://www.quickonlinetips.com/archives/hire-us/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'We can customize it for you.', 'qot-code-styler' ) . '</a></p></div>';
+}
 
 /**
  * When someone deletes the plugin, remove its saved settings too.

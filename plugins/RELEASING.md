@@ -36,19 +36,8 @@ The plugin's zip is also attached to the GitHub release, in case you want a copy
 | Quick Feed Copyright | `simple-feed-copyright-2.0` |
 | Quick WordPress Version | `display-wordpress-version-2.0` |
 | QOT Code Styler | `qot-code-styler-1.0` |
-| QOT Code Inserter | `qot-code-inserter-1.0` (only after WordPress.org approves it) |
-| QOT Focus Mode | `qot-focus-mode-1.0` (only after WordPress.org approves it) |
-| QOT Dark Mode Button | `qot-dark-mode-button-1.0` (only after WordPress.org approves it) |
-| QOT Editor Colors | `qot-editor-colors-1.0` (only after WordPress.org approves it) |
-| QOT Editor Backup | `qot-editor-backup-1.0` (only after WordPress.org approves it) |
-| QOT Background Rotator | `qot-background-rotator-1.0` (only after WordPress.org approves it) |
-| QOT Font Changer | `qot-font-changer-1.0` (only after WordPress.org approves it) |
-| QOT CSS Inserter | `qot-css-inserter-1.0` (only after WordPress.org approves it) |
-| QOT Widget Areas | `qot-widget-areas-1.0` (only after WordPress.org approves it) |
-| QOT HTML Rotator | `qot-html-rotator-1.0` (only after WordPress.org approves it) |
-| QOT All Archives | `qot-all-archives-1.0` (only after WordPress.org approves it) |
-| QOT All Images | `qot-all-images-1.0` (only after WordPress.org approves it) |
-| QOT Featured Image Column | `qot-featured-image-column-1.1.0` (only after WordPress.org approves it) |
+
+Only plugins that are live on WordPress.org are listed here and in the deploy workflow. Plugins still being worked on are drafts: they are added to both lists only when we decide to release them.
 
 The tag uses the plugin's WordPress.org address, which never changes, even when the plugin's display name does.
 

@@ -280,6 +280,9 @@
 		addHandles();
 		showTip();
 	}
+	if ( cfg.needLabels ) {
+		save(); // sends the column names for the settings page
+	}
 
 	// Screen Options: showing/hiding a column changes which columns get handles.
 	document.addEventListener( 'change', function ( e ) {

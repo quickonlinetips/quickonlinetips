@@ -4,7 +4,7 @@ Tags: resize columns, admin columns, column width, posts list, admin
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,9 @@ No. Each user's widths are saved to their own account.
 Open Screen Options at the top of the list and click Reset column widths.
 
 == Changelog ==
+
+= 1.3.1 =
+* Settings page shows proper column names and wider number boxes.
 
 = 1.3.0 =
 * Settings page: grip style, same-width columns, and your current widths in percent that you can type in.

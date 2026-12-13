@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Resize Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Drag the edges of the column headers on any admin list (Posts, Pages, Media, Comments, Users) to set how wide each column is, or make every column equal. Widths are saved for you, per screen.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_ACW_VERSION', '1.3.0' );
+define( 'QOT_ACW_VERSION', '1.3.1' );
 define( 'QOT_ACW_META', 'qot_acw_widths' );
 define( 'QOT_ACW_LABELS', 'qot_acw_labels' );
 define( 'QOT_ACW_OPTION', 'qot_resize_admin_columns' );
@@ -136,7 +136,8 @@ add_action( 'admin_enqueue_scripts', function () {
 	wp_enqueue_style( 'qot-acw', $url . 'admin/qot-acw.css', array(), QOT_ACW_VERSION );
 	wp_enqueue_script( 'qot-acw', $url . 'admin/qot-acw.js', array(), QOT_ACW_VERSION, true );
 
-	$all = qot_acw_get_all();
+	$all    = qot_acw_get_all();
+	$labels = qot_acw_get_labels();
 	wp_localize_script(
 		'qot-acw',
 		'qotAcw',
@@ -148,6 +149,8 @@ add_action( 'admin_enqueue_scripts', function () {
 			'tipSeen' => (bool) get_user_meta( get_current_user_id(), 'qot_acw_tip_seen', true ),
 			'grip'    => $set['grip'],
 			'mode'    => $set['mode'],
+			// Widths saved before 1.3 have no column names yet: send them once.
+			'needLabels' => isset( $all[ $screen->id ] ) && empty( $labels[ $screen->id ] ),
 		)
 	);
 } );
@@ -290,9 +293,9 @@ function qot_resize_admin_columns_page_css() {
 		// The current widths, one block per list screen.
 		'.qrac-screen-block{margin:12px 0 16px}.qrac-screen-block h3{margin:0 0 6px;font-size:14px;display:flex;gap:8px;align-items:center}' .
 		'.qrac-screen-block h3 .button-link{font-size:12px;font-weight:400}' .
-		'.qrac-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}' .
+		'.qrac-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 16px}' .
 		'.qrac-cols label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}' .
-		'.qrac-cols input{width:68px}' .
+		'.qrac-cols input{width:80px}.qrac-cols label>span:last-child{white-space:nowrap}' .
 		'.qrac-total{margin:6px 0 0;color:#50575e;font-size:12px}.qrac-total.is-over{color:#b32d2e}' .
 		'.qrac-equal-note{display:none;padding:8px 10px;border-left:4px solid #dba617;background:#fcf9e8;margin:10px 0}' .
 		'.qrac-is-equal .qrac-equal-note{display:block}.qrac-is-equal .qrac-screens{opacity:.5}' .
@@ -387,7 +390,7 @@ function qot_resize_admin_columns_page() {
 										$label = isset( $labels[ $screen ][ $col ] ) && '' !== $labels[ $screen ][ $col ] ? $labels[ $screen ][ $col ] : ucwords( str_replace( array( '_', '-' ), ' ', $col ) );
 										?>
 										<label><span><?php echo esc_html( $label ); ?></span>
-											<span><input type="number" min="2" max="95" step="0.5" name="qot_acw_user[<?php echo esc_attr( $screen ); ?>][<?php echo esc_attr( $col ); ?>]" value="<?php echo esc_attr( $pct ); ?>" data-col="<?php echo esc_attr( $col ); ?>" data-label="<?php echo esc_attr( $label ); ?>"> %</span>
+											<span><input type="number" min="2" max="95" step="0.5" name="qot_acw_user[<?php echo esc_attr( $screen ); ?>][<?php echo esc_attr( $col ); ?>]" value="<?php echo esc_attr( round( $pct, 1 ) ); ?>" data-col="<?php echo esc_attr( $col ); ?>" data-label="<?php echo esc_attr( $label ); ?>"> %</span>
 										</label>
 									<?php endforeach; ?>
 								</div>
@@ -468,7 +471,7 @@ function qot_resize_admin_columns_page() {
 				var shown = Math.round( sum * 10 ) / 10;
 				var t = b.querySelector( '.qrac-total' );
 				var over = sum - last > 94;
-				t.textContent = ( over ? D.txt.over : D.txt.total ).replace( '%s', shown );
+				t.textContent = ( over ? D.txt.over : D.txt.total ).replace( '%s', shown ).replace( '%%', '%' );
 				t.classList.toggle( 'is-over', over );
 			} );
 		}

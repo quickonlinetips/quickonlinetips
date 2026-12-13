@@ -438,6 +438,49 @@ function qot_cac_css( $s ) {
  * ------------------------------------------------------------------ */
 
 /**
+ * With a template, colour this list's own columns in the order they appear,
+ * so columns side by side always get different colours, whatever columns
+ * other plugins add. "My own colours", and templates that leave columns
+ * plain (Title spotlight), keep the colour chosen for each column.
+ *
+ * @param array     $s      Settings.
+ * @param WP_Screen $screen Current screen.
+ * @return array<string, string> Column key => colour.
+ */
+function qot_cac_screen_colors( $s, $screen ) {
+	$templates = qot_cac_templates();
+	if ( 'custom' === $s['template'] || ! isset( $templates[ $s['template'] ] ) ) {
+		return $s['colors'];
+	}
+	$list = $templates[ $s['template'] ]['colors'];
+	if ( in_array( '', $list, true ) ) {
+		return $s['colors'];
+	}
+	$hidden  = (array) get_hidden_columns( $screen );
+	$visible = array();
+	$later   = array();
+	foreach ( array_keys( (array) get_column_headers( $screen ) ) as $key ) {
+		if ( 'cb' === $key ) {
+			continue;
+		}
+		if ( in_array( $key, $hidden, true ) ) {
+			$later[] = $key;
+		} else {
+			$visible[] = $key;
+		}
+	}
+	if ( ! $visible ) {
+		return $s['colors'];
+	}
+	$out = array();
+	// Hidden columns come last, so they still have a colour if shown from Screen Options.
+	foreach ( array_merge( $visible, $later ) as $i => $key ) {
+		$out[ $key ] = $list[ $i % count( $list ) ];
+	}
+	return $out;
+}
+
+/**
  * Colour the lists the owner picked.
  */
 function qot_cac_list_styles() {
@@ -449,7 +492,8 @@ function qot_cac_list_styles() {
 	if ( ! in_array( $key, (array) $s['screens'], true ) ) {
 		return;
 	}
-	$css = qot_cac_css( $s );
+	$s['colors'] = qot_cac_screen_colors( $s, get_current_screen() );
+	$css         = qot_cac_css( $s );
 	if ( '' === $css ) {
 		return;
 	}
@@ -951,7 +995,7 @@ function qot_cac_render_page() {
 							<b><?php esc_html_e( 'My own colours', 'qot-color-admin-columns' ); ?></b>
 						</label>
 					</div>
-					<p class="description"><?php esc_html_e( 'Click a template to fill in every column at once, then change any colour below. Changing a colour switches to "My own colours".', 'qot-color-admin-columns' ); ?></p>
+					<p class="description"><?php esc_html_e( 'A template colours the columns of each list in order, left to right, so columns side by side never share a colour. To choose a colour per column, change any colour below: that switches to "My own colours".', 'qot-color-admin-columns' ); ?></p>
 				</div>
 
 				<div class="qcc-card qcc-c2">

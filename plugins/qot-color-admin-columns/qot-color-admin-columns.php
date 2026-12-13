@@ -460,6 +460,106 @@ function qot_cac_list_styles() {
 add_action( 'admin_enqueue_scripts', 'qot_cac_list_styles' );
 
 /**
+ * A "Column colours" box in Screen Options on every list the plugin can colour,
+ * so the colours can be switched on or off for that list, or a template picked,
+ * without leaving the list. Settings are for the whole site, so admins only.
+ */
+function qot_cac_screen_settings( $settings, $screen ) {
+	$key = qot_cac_screen_key( $screen );
+	if ( '' === $key || ! current_user_can( 'manage_options' ) ) {
+		return $settings;
+	}
+	$s       = qot_cac_settings();
+	$on      = in_array( $key, (array) $s['screens'], true );
+	$screens = qot_cac_screens();
+	$out     = '<fieldset class="qcc-screen-options"><legend>' . esc_html__( 'Column colours', 'qot-color-admin-columns' ) . '</legend>';
+	$out    .= '<label><input type="checkbox" id="qcc-so-on" data-screen="' . esc_attr( $key ) . '"' . checked( $on, true, false ) . '> ';
+	/* translators: %s: name of the list, such as Posts */
+	$out .= esc_html( sprintf( __( 'Colour the columns of %s', 'qot-color-admin-columns' ), $screens[ $key ] ) ) . '</label> ';
+	$out .= '<label style="margin-left:12px">' . esc_html__( 'Template', 'qot-color-admin-columns' ) . ' <select id="qcc-so-tpl">';
+	foreach ( qot_cac_templates() as $tkey => $tpl ) {
+		$out .= '<option value="' . esc_attr( $tkey ) . '"' . selected( $s['template'], $tkey, false ) . '>' . esc_html( $tpl['name'] ) . '</option>';
+	}
+	if ( 'custom' === $s['template'] ) {
+		$out .= '<option value="custom" selected>' . esc_html__( 'My own colours', 'qot-color-admin-columns' ) . '</option>';
+	}
+	$out .= '</select></label> <a href="' . esc_url( admin_url( 'options-general.php?page=qot-color-admin-columns' ) ) . '" style="margin-left:12px">' . esc_html__( 'Settings', 'qot-color-admin-columns' ) . '</a>';
+	$out .= '<p class="description" style="margin:6px 0 0">' . esc_html__( 'Changes apply straight away for everyone, and the page reloads to show them.', 'qot-color-admin-columns' ) . '</p></fieldset>';
+	return $settings . $out;
+}
+add_filter( 'screen_settings', 'qot_cac_screen_settings', 10, 2 );
+
+/**
+ * The small script behind the Screen Options box.
+ */
+function qot_cac_screen_options_script() {
+	if ( '' === qot_cac_screen_key( get_current_screen() ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	wp_register_script( 'qot-cac-screen-options', false, array(), QOT_CAC_VERSION, true );
+	wp_enqueue_script( 'qot-cac-screen-options' );
+	wp_add_inline_script(
+		'qot-cac-screen-options',
+		'window.qccSo=' . wp_json_encode(
+			array(
+				'ajax'  => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'qot_cac_so' ),
+			)
+		) . ';' . <<<'JS'
+( function () {
+	var on = document.getElementById( 'qcc-so-on' ), tpl = document.getElementById( 'qcc-so-tpl' );
+	if ( ! on || ! tpl ) {
+		return;
+	}
+	function save() {
+		on.disabled = tpl.disabled = true;
+		var body = new FormData();
+		body.append( 'action', 'qot_cac_screen_option' );
+		body.append( 'nonce', window.qccSo.nonce );
+		body.append( 'screen', on.dataset.screen );
+		body.append( 'on', on.checked ? '1' : '0' );
+		body.append( 'template', tpl.value );
+		fetch( window.qccSo.ajax, { method: 'POST', body: body, credentials: 'same-origin' } ).then( function () {
+			window.location.reload();
+		} );
+	}
+	on.addEventListener( 'change', save );
+	tpl.addEventListener( 'change', save );
+}() );
+JS
+	);
+}
+add_action( 'admin_enqueue_scripts', 'qot_cac_screen_options_script' );
+
+/**
+ * Save a change made in the Screen Options box.
+ */
+function qot_cac_save_screen_option() {
+	check_ajax_referer( 'qot_cac_so', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( null, 403 );
+	}
+	$screen = isset( $_POST['screen'] ) ? sanitize_key( wp_unslash( $_POST['screen'] ) ) : '';
+	if ( ! isset( qot_cac_screens()[ $screen ] ) ) {
+		wp_send_json_error( null, 400 );
+	}
+	$s       = qot_cac_settings();
+	$screens = array_diff( (array) $s['screens'], array( $screen ) );
+	if ( ! empty( $_POST['on'] ) ) {
+		$screens[] = $screen;
+	}
+	$s['screens'] = array_values( $screens );
+	$template     = isset( $_POST['template'] ) ? sanitize_key( wp_unslash( $_POST['template'] ) ) : '';
+	if ( $template !== $s['template'] && isset( qot_cac_templates()[ $template ] ) ) {
+		$s['template'] = $template;
+		$s['colors']   = qot_cac_template_colors( $template );
+	}
+	update_option( QOT_CAC_OPTION, $s );
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_qot_cac_screen_option', 'qot_cac_save_screen_option' );
+
+/**
  * Note the columns other plugins add (SEO scores, featured images ...),
  * so they show up on the settings page too.
  */

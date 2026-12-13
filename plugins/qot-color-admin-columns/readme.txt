@@ -23,6 +23,7 @@ A long Posts list is a wall of white: titles, authors, categories, tags and date
 * **Four header bar styles:** Plain (the default), Column colours, One bar colour, or a thin Colour strip under each name. Column names are bold, which can be switched off.
 * **Dark colours just work:** they get white text by themselves.
 * **Choose the lists:** Posts, Pages, Media Library (list view), Categories, Tags, Users and Links (when the Links manager is on).
+* **Quick switch in Screen Options:** on each list, turn its colours on or off or pick a template without leaving the page.
 * **Live preview** of your own latest posts on the settings page.
 * Light: a few lines of CSS on the list screens only. Nothing loads on your site's front end.
 

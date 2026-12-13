@@ -47,11 +47,12 @@
 	}
 
 	function name( th ) {
-		var t = Array.prototype.filter.call( th.childNodes, function ( n ) {
-			return ! ( n.classList && n.classList.contains( 'qot-acw-handle' ) );
-		} ).map( function ( n ) {
-			return n.textContent;
-		} ).join( ' ' ).replace( /\s+/g, ' ' ).trim();
+		// Visible heading only: skip our handle and WordPress's hidden screen-reader and sort-arrow text.
+		var c = th.cloneNode( true );
+		c.querySelectorAll( '.qot-acw-handle, .qot-acw-tip, .screen-reader-text, .sorting-indicators' ).forEach( function ( n ) {
+			n.remove();
+		} );
+		var t = ( c.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 		return t.length > 18 ? t.slice( 0, 16 ) + '…' : t || th.id;
 	}
 

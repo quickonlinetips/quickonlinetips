@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Give each column of the Posts and Pages admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_CAC_VERSION', '1.0.0' );
+define( 'QOT_CAC_VERSION', '1.1.0' );
 define( 'QOT_CAC_OPTION', 'qot_cac' );
 define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
 
@@ -131,6 +131,7 @@ function qot_cac_defaults() {
 		'alternate'  => true,
 		'shade'      => 5,
 		'header'     => true,
+		'bold'       => true,
 		'post_types' => array( 'post', 'page' ),
 	);
 }
@@ -173,6 +174,7 @@ function qot_cac_sanitize( $in ) {
 
 	$out['alternate'] = ! empty( $in['alternate'] );
 	$out['header']    = ! empty( $in['header'] );
+	$out['bold']      = ! empty( $in['bold'] );
 	$out['shade']     = isset( $in['shade'] ) ? min( 20, max( 2, absint( $in['shade'] ) ) ) : 5;
 
 	$types             = array_keys( qot_cac_post_types() );
@@ -248,6 +250,9 @@ function qot_cac_is_dark( $hex ) {
  */
 function qot_cac_css( $s ) {
 	$css = '';
+	if ( ! empty( $s['bold'] ) ) {
+		$css .= '.wp-list-table>thead>tr>th,.wp-list-table>thead>tr>th a,.wp-list-table>tfoot>tr>th,.wp-list-table>tfoot>tr>th a{font-weight:600}';
+	}
 	foreach ( (array) $s['colors'] as $key => $color ) {
 		if ( ! $color ) {
 			continue;
@@ -523,6 +528,7 @@ function qot_cac_admin_script() {
 		var alt = el( '[name="qot_cac[alternate]"]' ).checked;
 		var shade = parseInt( el( '[name="qot_cac[shade]"]' ).value, 10 ) || 5;
 		var head = el( '[name="qot_cac[header]"]' ).checked;
+		var bold = el( '[name="qot_cac[bold]"]' ).checked;
 		var shown = keys.slice( 0, 7 );
 		var h = '<table><thead><tr><th class="cb"><i></i></th>';
 		shown.forEach( function ( key ) {
@@ -532,7 +538,7 @@ function qot_cac_admin_script() {
 				style = ' style="background:' + hc + '"';
 				cls = isDark( hc ) ? ' class="dark"' : '';
 			}
-			h += '<th' + cls + style + '><span class="l">' + esc( data.columns[ key ] ) + '</span></th>';
+			h += '<th' + cls + style + '><span class="l"' + ( bold ? ' style="font-weight:600"' : '' ) + '>' + esc( data.columns[ key ] ) + '</span></th>';
 		} );
 		h += '</tr></thead><tbody>';
 		data.rows.forEach( function ( row, i ) {
@@ -667,7 +673,7 @@ function qot_cac_render_page() {
 				</div>
 
 				<div class="qcc-card qcc-c3">
-					<h2><?php esc_html_e( 'Row shading', 'qot-color-admin-columns' ); ?></h2>
+					<h2><?php esc_html_e( 'Shades and headings', 'qot-color-admin-columns' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Two shades', 'qot-color-admin-columns' ); ?></th>
@@ -686,7 +692,9 @@ function qot_cac_render_page() {
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Column headings', 'qot-color-admin-columns' ); ?></th>
 							<td>
-								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[header]" value="1" <?php checked( $s['header'] ); ?>> <?php esc_html_e( 'Colour the headings too, a little darker', 'qot-color-admin-columns' ); ?></label>
+								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[header]" value="1" <?php checked( $s['header'] ); ?>> <?php esc_html_e( 'Colour the headings too, a little darker', 'qot-color-admin-columns' ); ?></label><br>
+								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[bold]" value="1" <?php checked( $s['bold'] ); ?>> <?php esc_html_e( 'Make the column names bold', 'qot-color-admin-columns' ); ?></label>
+								<p class="description"><?php esc_html_e( 'Bold names stand out better at the top of a long list.', 'qot-color-admin-columns' ); ?></p>
 							</td>
 						</tr>
 					</table>

@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Give each column of the Posts and Pages admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_CAC_VERSION', '1.1.1' );
+define( 'QOT_CAC_VERSION', '1.2.0' );
 define( 'QOT_CAC_OPTION', 'qot_cac' );
 define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
 
@@ -211,22 +211,75 @@ function qot_cac_post_types() {
  * ------------------------------------------------------------------ */
 
 /**
- * Make a colour darker by a percentage.
+ * Make a colour a little deeper: the same hue, a bit more colour and a bit
+ * less light, so a pastel turns into a stronger pastel instead of going grey.
+ * Greys only lose light, so they stay grey. The preview script does exactly the same.
  *
- * @param string $hex     Colour like #aabbcc.
- * @param int    $percent 0 to 100.
+ * @param string $hex    Colour like #aabbcc.
+ * @param int    $amount How much deeper, 0 to 40.
  * @return string
  */
-function qot_cac_darken( $hex, $percent ) {
+function qot_cac_deepen( $hex, $amount ) {
 	$hex = ltrim( $hex, '#' );
 	if ( 3 === strlen( $hex ) ) {
 		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
 	}
+	$r   = hexdec( substr( $hex, 0, 2 ) ) / 255;
+	$g   = hexdec( substr( $hex, 2, 2 ) ) / 255;
+	$b   = hexdec( substr( $hex, 4, 2 ) ) / 255;
+	$max = max( $r, $g, $b );
+	$min = min( $r, $g, $b );
+	$l   = ( $max + $min ) / 2;
+	$d   = $max - $min;
+	$h   = 0;
+	$sat = 0;
+	if ( $d > 0 ) {
+		$sat = $l > 0.5 ? $d / ( 2 - $max - $min ) : $d / ( $max + $min );
+		if ( $max === $r ) {
+			$h = ( $g - $b ) / $d + ( $g < $b ? 6 : 0 );
+		} elseif ( $max === $g ) {
+			$h = ( $b - $r ) / $d + 2;
+		} else {
+			$h = ( $r - $g ) / $d + 4;
+		}
+		$h /= 6;
+	}
+	if ( $sat > 0.2 ) {
+		$sat = min( 1, $sat + $amount * 0.02 );
+	}
+	$l = max( 0, $l - $amount * 0.006 );
+	return qot_cac_hsl_hex( $h, $sat, $l );
+}
+
+/**
+ * HSL (all 0 to 1) to a #rrggbb colour.
+ *
+ * @param float $h Hue.
+ * @param float $s Saturation.
+ * @param float $l Lightness.
+ * @return string
+ */
+function qot_cac_hsl_hex( $h, $s, $l ) {
+	$q   = $l < 0.5 ? $l * ( 1 + $s ) : $l + $s - $l * $s;
+	$p   = 2 * $l - $q;
 	$out = '#';
-	for ( $i = 0; $i < 3; $i++ ) {
-		$c    = hexdec( substr( $hex, $i * 2, 2 ) );
-		$c    = (int) round( $c * ( 100 - $percent ) / 100 );
-		$out .= str_pad( dechex( $c ), 2, '0', STR_PAD_LEFT );
+	foreach ( array( $h + 1 / 3, $h, $h - 1 / 3 ) as $t ) {
+		if ( $t < 0 ) {
+			$t += 1;
+		}
+		if ( $t > 1 ) {
+			$t -= 1;
+		}
+		if ( $t < 1 / 6 ) {
+			$c = $p + ( $q - $p ) * 6 * $t;
+		} elseif ( $t < 1 / 2 ) {
+			$c = $q;
+		} elseif ( $t < 2 / 3 ) {
+			$c = $p + ( $q - $p ) * ( 2 / 3 - $t ) * 6;
+		} else {
+			$c = $p;
+		}
+		$out .= str_pad( dechex( (int) round( $c * 255 ) ), 2, '0', STR_PAD_LEFT );
 	}
 	return $out;
 }
@@ -266,19 +319,19 @@ function qot_cac_css( $s ) {
 		$key  = sanitize_html_class( $key );
 		$cell = '.wp-list-table>tbody>tr>.column-' . $key;
 		$odd  = $color;
-		$even = $s['alternate'] ? qot_cac_darken( $color, (int) $s['shade'] ) : $color;
+		$even = $s['alternate'] ? qot_cac_deepen( $color, (int) $s['shade'] ) : $color;
 		$css .= '.wp-list-table>tbody>tr:nth-child(odd)>.column-' . $key . '{background-color:' . $odd . '}';
 		$css .= '.wp-list-table>tbody>tr:nth-child(even)>.column-' . $key . '{background-color:' . $even . '}';
 		if ( qot_cac_is_dark( $color ) ) {
 			$css .= $cell . ',' . $cell . ' a,' . $cell . ' .post-state{color:#fff}';
 		}
 		if ( $s['header'] ) {
-			$head = qot_cac_darken( $color, (int) $s['shade'] + 6 );
+			$head = qot_cac_deepen( $color, (int) $s['shade'] + 6 );
 			$sel  = '.wp-list-table>thead>tr>.column-' . $key . ',.wp-list-table>tfoot>tr>.column-' . $key;
+			$text = qot_cac_is_dark( $head ) ? '#fff' : '#1d2327';
+			// Dark text on a coloured heading is easier to read than link blue.
 			$css .= $sel . '{background-color:' . $head . '}';
-			if ( qot_cac_is_dark( $head ) ) {
-				$css .= $sel . ',.wp-list-table>thead>tr>.column-' . $key . ' a,.wp-list-table>tfoot>tr>.column-' . $key . ' a{color:#fff}';
-			}
+			$css .= $sel . ',.wp-list-table>thead>tr>.column-' . $key . ' a,.wp-list-table>tfoot>tr>.column-' . $key . ' a{color:' . $text . '}';
 		}
 	}
 	return $css;
@@ -443,7 +496,7 @@ function qot_cac_admin_assets() {
 		'#qcc-demo th,#qcc-demo td{text-align:left;padding:8px 10px;border-bottom:1px solid #f0f0f1;vertical-align:top}' .
 		'#qcc-demo thead th{font-weight:400;border-bottom:1px solid #c3c4c7}#qcc-demo tbody tr:nth-child(odd){background:#f6f7f7}' .
 		'#qcc-demo .t{color:#2271b1;font-weight:600}#qcc-demo .l{color:#2271b1}#qcc-demo .cb{width:18px}#qcc-demo .cb i{display:block;width:14px;height:14px;border:1px solid #8c8f94;border-radius:3px;background:#fff}' .
-		'#qcc-demo td.dark,#qcc-demo td.dark .t,#qcc-demo td.dark .l,#qcc-demo th.dark{color:#fff}' .
+		'#qcc-demo th.ink .l{color:#1d2327}#qcc-demo td.dark,#qcc-demo td.dark .t,#qcc-demo td.dark .l,#qcc-demo th.dark{color:#fff}' .
 		'#qcc-off{display:none;margin:20px 0 0;color:#e6f7f5}'
 	);
 	$s = qot_cac_settings();
@@ -486,16 +539,40 @@ function qot_cac_admin_script() {
 			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ c ];
 		} );
 	}
-	function darken( hex, p ) {
+	function deepen( hex, amount ) {
 		hex = hex.replace( '#', '' );
 		if ( 3 === hex.length ) {
 			hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
 		}
-		var out = '#';
-		for ( var i = 0; i < 3; i++ ) {
-			var c = Math.round( parseInt( hex.substr( i * 2, 2 ), 16 ) * ( 100 - p ) / 100 );
-			out += ( c < 16 ? '0' : '' ) + c.toString( 16 );
+		var r = parseInt( hex.substr( 0, 2 ), 16 ) / 255, g = parseInt( hex.substr( 2, 2 ), 16 ) / 255, b = parseInt( hex.substr( 4, 2 ), 16 ) / 255;
+		var max = Math.max( r, g, b ), min = Math.min( r, g, b ), l = ( max + min ) / 2, d = max - min, h = 0, sat = 0;
+		if ( d > 0 ) {
+			sat = l > 0.5 ? d / ( 2 - max - min ) : d / ( max + min );
+			if ( max === r ) {
+				h = ( g - b ) / d + ( g < b ? 6 : 0 );
+			} else if ( max === g ) {
+				h = ( b - r ) / d + 2;
+			} else {
+				h = ( r - g ) / d + 4;
+			}
+			h /= 6;
 		}
+		if ( sat > 0.2 ) {
+			sat = Math.min( 1, sat + amount * 0.02 );
+		}
+		l = Math.max( 0, l - amount * 0.006 );
+		var q = l < 0.5 ? l * ( 1 + sat ) : l + sat - l * sat, p = 2 * l - q, out = '#';
+		[ h + 1 / 3, h, h - 1 / 3 ].forEach( function ( t ) {
+			if ( t < 0 ) {
+				t += 1;
+			}
+			if ( t > 1 ) {
+				t -= 1;
+			}
+			var c = t < 1 / 6 ? p + ( q - p ) * 6 * t : ( t < 1 / 2 ? q : ( t < 2 / 3 ? p + ( q - p ) * ( 2 / 3 - t ) * 6 : p ) );
+			var n = Math.round( c * 255 );
+			out += ( n < 16 ? '0' : '' ) + n.toString( 16 );
+		} );
 		return out;
 	}
 	function isDark( hex ) {
@@ -540,9 +617,9 @@ function qot_cac_admin_script() {
 		shown.forEach( function ( key ) {
 			var c = colorOf( key ), style = '', cls = '';
 			if ( c && head ) {
-				var hc = darken( c, shade + 6 );
+				var hc = deepen( c, shade + 6 );
 				style = ' style="background:' + hc + '"';
-				cls = isDark( hc ) ? ' class="dark"' : '';
+				cls = isDark( hc ) ? ' class="dark"' : ' class="ink"';
 			}
 			h += '<th' + cls + style + '><span class="l"' + ( bold ? ' style="font-weight:600"' : '' ) + '>' + esc( data.columns[ key ] ) + '</span></th>';
 		} );
@@ -552,7 +629,7 @@ function qot_cac_admin_script() {
 			shown.forEach( function ( key ) {
 				var c = colorOf( key ), style = '', cls = '';
 				if ( c ) {
-					var bg = ( alt && i % 2 ) ? darken( c, shade ) : c;
+					var bg = ( alt && i % 2 ) ? deepen( c, shade ) : c;
 					style = ' style="background:' + bg + '"';
 					cls = isDark( c ) ? ' class="dark"' : '';
 				}
@@ -685,7 +762,7 @@ function qot_cac_render_page() {
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Two shades', 'qot-color-admin-columns' ); ?></th>
 							<td>
-								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[alternate]" value="1" <?php checked( $s['alternate'] ); ?>> <?php esc_html_e( 'Use a slightly darker shade on every other row', 'qot-color-admin-columns' ); ?></label>
+								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[alternate]" value="1" <?php checked( $s['alternate'] ); ?>> <?php esc_html_e( 'Use a slightly deeper shade on every other row', 'qot-color-admin-columns' ); ?></label>
 								<p class="description"><?php esc_html_e( 'Makes it easy to follow one post across a wide list.', 'qot-color-admin-columns' ); ?></p>
 							</td>
 						</tr>
@@ -693,13 +770,13 @@ function qot_cac_render_page() {
 							<th scope="row"><label for="qcc-shade"><?php esc_html_e( 'Difference', 'qot-color-admin-columns' ); ?></label></th>
 							<td>
 								<input type="number" id="qcc-shade" class="small-text" min="2" max="20" name="<?php echo esc_attr( $name ); ?>[shade]" value="<?php echo esc_attr( $s['shade'] ); ?>"> %
-								<p class="description"><?php esc_html_e( 'How much darker the second shade is. 4 to 8 is subtle; 15 and up is bold.', 'qot-color-admin-columns' ); ?></p>
+								<p class="description"><?php esc_html_e( 'How much deeper the second shade is. The first row always gets the lighter colour. 4 to 8 is subtle; 15 and up is bold.', 'qot-color-admin-columns' ); ?></p>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Column headings', 'qot-color-admin-columns' ); ?></th>
 							<td>
-								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[header]" value="1" <?php checked( $s['header'] ); ?>> <?php esc_html_e( 'Colour the headings too, a little darker', 'qot-color-admin-columns' ); ?></label><br>
+								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[header]" value="1" <?php checked( $s['header'] ); ?>> <?php esc_html_e( 'Colour the headings too, a little deeper, with dark text', 'qot-color-admin-columns' ); ?></label><br>
 								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[bold]" value="1" <?php checked( $s['bold'] ); ?>> <?php esc_html_e( 'Make the column names bold', 'qot-color-admin-columns' ); ?></label>
 								<p class="description"><?php esc_html_e( 'Bold names stand out better at the top of a long list.', 'qot-color-admin-columns' ); ?></p>
 							</td>

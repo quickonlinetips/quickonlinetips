@@ -4,7 +4,7 @@ Tags: admin columns, posts list, admin colors, column colors, admin
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ A long Posts list is a wall of white: titles, authors, categories, tags and date
 * **A colour for every column.** Title, Author, Categories, Tags, Comments, Date, and the columns other plugins add (SEO scores, featured images and so on).
 * **Ready-made templates.** Soft pastels, Cool blues, Warm sunset, Mint and sage, Quiet greys and Title spotlight. One click fills in every column.
 * **Your own colours.** Change any column with a colour picker, switch a column off, or reset it.
-* **Two shades per column.** Every other row is a little darker; you choose how much.
+* **Two shades per column.** Every other row is a little deeper in the same colour; you choose how much.
 * **Coloured, bold headings** so the column names stand out; each can be switched off.
 * **Dark colours just work:** they get white text by themselves.
 * **Choose the lists:** Posts, Pages and any custom post type.
@@ -55,6 +55,10 @@ Untick every list under "Where it appears" and save. Your colours are kept.
 Yes. [We can customize it for you](https://www.quickonlinetips.com/archives/hire-us/).
 
 == Changelog ==
+
+= 1.2.0 =
+* Deeper shades keep the column's own colour instead of turning grey.
+* Coloured headings use dark text, easier to read than link blue.
 
 = 1.1.1 =
 * Fix: the first save no longer clears the column colours.

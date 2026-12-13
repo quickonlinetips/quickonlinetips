@@ -287,7 +287,7 @@
 		a.href = cfg.settings;
 		a.textContent = cfg.settingsText;
 		wrap.appendChild( a );
-		links.insertBefore( wrap, links.firstChild );
+		links.appendChild( wrap ); // the toggles float right, so the last one sits furthest left
 	}
 
 	render();

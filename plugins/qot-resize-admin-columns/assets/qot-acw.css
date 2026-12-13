@@ -123,6 +123,17 @@ table.wp-list-table thead th {
 	margin-top: 8px;
 }
 
+/* Guide line shown only while dragging, from the header to the last row. */
+.qot-acw-guide {
+	position: absolute;
+	width: 2px;
+	margin-left: -1px;
+	background: #2271b1;
+	box-shadow: 0 0 0 1px rgba(34, 113, 177, .15);
+	pointer-events: none;
+	z-index: 50;
+}
+
 /* While dragging, only the active handle shows its label. */
 body.qot-acw-dragging .qot-acw-handle:not(.is-active) .qot-acw-label {
 	opacity: 0;

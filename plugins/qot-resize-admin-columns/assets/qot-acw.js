@@ -167,6 +167,8 @@
 			return;
 		}
 
+		var before = JSON.parse( JSON.stringify( widths ) ); // for Esc
+
 		// Freeze every column at its current width so nothing else jumps.
 		measureAll();
 		render();
@@ -179,6 +181,19 @@
 		var rtl = document.documentElement.dir === 'rtl';
 		var nameA = name( th );
 		var nameB = name( next );
+
+		// Guide line down the whole table, so the new edge can be seen in every row.
+		var guide = document.createElement( 'div' );
+		guide.className = 'qot-acw-guide';
+		document.body.appendChild( guide );
+		function place() {
+			var t = table.getBoundingClientRect();
+			var r = handle.getBoundingClientRect();
+			guide.style.top = ( t.top + window.scrollY ) + 'px';
+			guide.style.height = t.height + 'px';
+			guide.style.left = ( r.left + r.width / 2 + window.scrollX ) + 'px';
+		}
+		place();
 
 		document.body.classList.add( 'qot-acw-dragging' );
 		handle.classList.add( 'is-active' );
@@ -193,19 +208,36 @@
 			widths[ next.id ] = round( b0 - d );
 			label.textContent = nameA + ' ' + Math.round( widths[ th.id ] ) + '%  |  ' + nameB + ' ' + Math.round( widths[ next.id ] ) + '%';
 			render();
+			place();
 		}
 
-		function up() {
+		function end() {
 			document.removeEventListener( 'mousemove', move );
 			document.removeEventListener( 'mouseup', up );
+			document.removeEventListener( 'keydown', key );
+			guide.remove();
 			document.body.classList.remove( 'qot-acw-dragging' );
 			handle.classList.remove( 'is-active' );
 			label.textContent = LABEL;
+		}
+
+		function up() {
+			end();
 			save();
+		}
+
+		// Esc cancels the drag and puts the widths back.
+		function key( ev ) {
+			if ( ev.key === 'Escape' ) {
+				widths = before;
+				render();
+				end();
+			}
 		}
 
 		document.addEventListener( 'mousemove', move );
 		document.addEventListener( 'mouseup', up );
+		document.addEventListener( 'keydown', key );
 	}
 
 	render();

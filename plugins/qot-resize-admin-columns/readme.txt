@@ -4,7 +4,7 @@ Tags: resize columns, admin columns, column width, posts list, admin
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Resize the admin columns: drag the column edges on the Posts, Pages, Media, Comm
 WordPress shares the width of the admin list columns out evenly, so a short column like Categories can take as much room as the Title, and long titles wrap onto three lines. QOT Resize Admin Columns lets you fix that with your mouse.
 
 * Small grip lines sit between the column headings. Hover one and it says "Drag to resize"; drag it left or right.
-* While you drag, a label shows both columns' widths.
+* While you drag, a blue guide line runs down every row and a label shows both columns' widths. Press Esc to cancel.
 * A one-time tip points out the grips the first time you open a list.
 * The column next to it gives or takes the space, so the table never spills off the screen.
 * Widths are saved for your user account, separately for each screen (Posts, Pages, each custom post type, Media, Comments, Users, categories and tags).
@@ -44,6 +44,10 @@ No. Each user's widths are saved to their own account.
 Open Screen Options at the top of the list and click Reset column widths.
 
 == Changelog ==
+
+= 1.2.0 =
+* Blue guide line down the whole table while dragging.
+* Esc cancels a drag.
 
 = 1.1.0 =
 * Grip lines always visible between column headings.

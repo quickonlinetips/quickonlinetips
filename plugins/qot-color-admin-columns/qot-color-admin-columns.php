@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
- * Description:       Give each column of the Posts, Pages, Media, Comments and Links admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
+ * Description:       Give each column of the Posts, Pages, Media, Users and Links admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
  * Version:           0.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
@@ -82,8 +82,6 @@ function qot_cac_core_columns() {
 	);
 	// Columns only the other lists have.
 	$cols['parent']   = __( 'Uploaded to (Media)', 'qot-color-admin-columns' );
-	$cols['comment']  = __( 'Comment (Comments)', 'qot-color-admin-columns' );
-	$cols['response'] = __( 'In response to (Comments)', 'qot-color-admin-columns' );
 	if ( qot_cac_links_enabled() ) {
 		// Web Address first, so a template never gives it the same colour as Categories next to it.
 		$cols['url']     = __( 'Web Address (Links)', 'qot-color-admin-columns' );
@@ -92,6 +90,15 @@ function qot_cac_core_columns() {
 		$cols['visible'] = __( 'Visible (Links)', 'qot-color-admin-columns' );
 		$cols['rating']  = __( 'Rating (Links)', 'qot-color-admin-columns' );
 	}
+	$cols['username'] = __( 'Username (Users)', 'qot-color-admin-columns' );
+	if ( ! isset( $cols['name'] ) ) {
+		$cols['name'] = __( 'Name (Users)', 'qot-color-admin-columns' );
+	} else {
+		$cols['name'] = __( 'Name (Links, Users)', 'qot-color-admin-columns' );
+	}
+	$cols['email'] = __( 'Email (Users)', 'qot-color-admin-columns' );
+	$cols['role']  = __( 'Role (Users)', 'qot-color-admin-columns' );
+	$cols['posts'] = __( 'Posts (Users)', 'qot-color-admin-columns' );
 	return $cols;
 }
 
@@ -245,7 +252,7 @@ function qot_cac_screens() {
 		'post'     => __( 'Posts', 'qot-color-admin-columns' ),
 		'page'     => __( 'Pages', 'qot-color-admin-columns' ),
 		'media'    => __( 'Media Library (list view)', 'qot-color-admin-columns' ),
-		'comments' => __( 'Comments', 'qot-color-admin-columns' ),
+		'users'    => __( 'Users', 'qot-color-admin-columns' ),
 	);
 	if ( qot_cac_links_enabled() ) {
 		$out['links'] = __( 'Links', 'qot-color-admin-columns' );
@@ -267,9 +274,9 @@ function qot_cac_screen_key( $screen ) {
 		return $screen->post_type;
 	}
 	$map = array(
-		'upload'        => 'media',
-		'edit-comments' => 'comments',
-		'link-manager'  => 'links',
+		'upload'       => 'media',
+		'users'        => 'users',
+		'link-manager' => 'links',
 	);
 	return isset( $map[ $screen->base ] ) ? $map[ $screen->base ] : '';
 }
@@ -811,7 +818,7 @@ function qot_cac_render_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'QOT Color Admin Columns', 'qot-color-admin-columns' ); ?></h1>
-		<p><?php esc_html_e( 'Give each column of your Posts, Pages, Media, Comments and Links lists its own soft colour, so titles, categories and dates are easy to tell apart at a glance. The preview updates as you go.', 'qot-color-admin-columns' ); ?></p>
+		<p><?php esc_html_e( 'Give each column of your Posts, Pages, Media, Users and Links lists its own soft colour, so titles, categories and dates are easy to tell apart at a glance. The preview updates as you go.', 'qot-color-admin-columns' ); ?></p>
 		<div class="qcc-wrap">
 			<form method="post" action="options.php" id="qcc-form">
 				<?php settings_fields( 'qot_cac' ); ?>

@@ -8,7 +8,7 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Give each column of your Posts, Pages, Media, Comments and Links lists its own soft colour, with two alternating shades, from ready-made templates or your own picks.
+Give each column of your Posts, Pages, Media, Users and Links lists its own soft colour, with two alternating shades, from ready-made templates or your own picks.
 
 == Description ==
 
@@ -22,7 +22,7 @@ A long Posts list is a wall of white: titles, authors, categories, tags and date
 * **Two shades per column.** Every other row is a little darker; you choose how much.
 * **Four header bar styles:** Plain (the default), Column colours, One bar colour, or a thin Colour strip under each name. Column names are bold, which can be switched off.
 * **Dark colours just work:** they get white text by themselves.
-* **Choose the lists:** Posts, Pages, Media Library (list view), Comments and Links (when the Links manager is on).
+* **Choose the lists:** Posts, Pages, Media Library (list view), Users and Links (when the Links manager is on).
 * **Live preview** of your own latest posts on the settings page.
 * Light: a few lines of CSS on the list screens only. Nothing loads on your site's front end.
 
@@ -57,4 +57,4 @@ Yes. [We can customize it for you](https://www.quickonlinetips.com/archives/hire
 == Changelog ==
 
 = 0.1.0 =
-* Not released yet (becomes 1.0.0 on WordPress.org). First version: a colour for each column of the Posts, Pages, Media Library (list view), Comments and Links lists, six colour templates and your own colours, two alternating shades, bold column names, four header bar styles (Plain, Column colours, One bar colour, Colour strip) and a live preview.
+* Not released yet (becomes 1.0.0 on WordPress.org). First version: a colour for each column of the Posts, Pages, Media Library (list view), Users and Links lists, six colour templates and your own colours, two alternating shades, bold column names, four header bar styles (Plain, Column colours, One bar colour, Colour strip) and a live preview.

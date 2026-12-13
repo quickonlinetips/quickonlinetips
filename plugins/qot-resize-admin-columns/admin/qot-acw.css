@@ -30,6 +30,43 @@ table.wp-list-table thead th {
 	transition: border-color .15s, height .15s, margin-top .15s;
 }
 
+/* Other grip styles chosen in Settings (two lines is the default above). */
+.qot-acw-grip-one .qot-acw-handle::before {
+	width: 2px;
+	left: 5px;
+	border: 0;
+	background: #a7aaad;
+}
+
+.qot-acw-grip-three .qot-acw-handle::before {
+	width: 8px;
+	left: 2px;
+	border: 0;
+	background: repeating-linear-gradient(90deg, #a7aaad 0 2px, transparent 2px 3px);
+}
+
+.qot-acw-grip-dots .qot-acw-handle::before {
+	width: 4px;
+	left: 4px;
+	border: 0;
+	background: radial-gradient(circle, #a7aaad 1.5px, transparent 2px) 0 0 / 4px 6px;
+}
+
+.qot-acw-grip-one .qot-acw-handle:hover::before,
+.qot-acw-grip-one .qot-acw-handle.is-active::before {
+	background: #2271b1;
+}
+
+.qot-acw-grip-three .qot-acw-handle:hover::before,
+.qot-acw-grip-three .qot-acw-handle.is-active::before {
+	background: repeating-linear-gradient(90deg, #2271b1 0 2px, transparent 2px 3px);
+}
+
+.qot-acw-grip-dots .qot-acw-handle:hover::before,
+.qot-acw-grip-dots .qot-acw-handle.is-active::before {
+	background: radial-gradient(circle, #2271b1 1.5px, transparent 2px) 0 0 / 4px 6px;
+}
+
 /* Hover and drag: blue full-height line with a stronger grip. */
 .qot-acw-handle:hover::before,
 .qot-acw-handle.is-active::before {

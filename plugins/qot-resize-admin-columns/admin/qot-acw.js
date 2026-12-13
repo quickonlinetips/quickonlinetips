@@ -19,16 +19,37 @@
 	style.id = 'qot-acw-widths';
 	document.head.appendChild( style );
 
+	var EQUAL = cfg.mode === 'equal';
+	table.classList.add( 'qot-acw-grip-' + ( cfg.grip || 'two' ) );
+
 	// Widths apply only on desktop sizes; phones keep the normal WordPress layout.
+	// The last visible column gets no width, so it takes whatever space is left
+	// and the checkbox column keeps its own narrow width.
 	function render() {
-		var keys = Object.keys( widths );
-		if ( ! keys.length ) {
+		var cols = columns();
+		if ( cols.length < 2 || ( ! EQUAL && ! Object.keys( widths ).length ) ) {
 			style.textContent = '';
 			return;
 		}
+		var total = table.getBoundingClientRect().width || 1;
+		var cb = table.tHead.querySelector( '.check-column' );
+		var room = 100 - ( cb && cb.offsetWidth ? cb.offsetWidth / total * 100 : 0 );
+		var others = cols.slice( 0, -1 );
+		var set = {};
+		var sum = 0;
+		others.forEach( function ( th ) {
+			var v = EQUAL ? room / cols.length : widths[ th.id ];
+			if ( v ) {
+				set[ th.id ] = v;
+				sum += v;
+			}
+		} );
+		var autos = cols.length - Object.keys( set ).length; // the last column, plus any without a width yet
+		var cap = room - autos * 6;
+		var scale = sum > cap ? cap / sum : 1;
 		var css = 'table.wp-list-table{table-layout:fixed}table.wp-list-table thead th{box-sizing:border-box}';
-		keys.forEach( function ( k ) {
-			css += 'table.wp-list-table thead th#' + CSS.escape( k ) + '{width:' + widths[ k ] + '%}';
+		Object.keys( set ).forEach( function ( k ) {
+			css += 'table.wp-list-table thead th#' + CSS.escape( k ) + '{width:' + round( set[ k ] * scale ) + '%}';
 		} );
 		style.textContent = '@media screen and (min-width:783px){' + css + '}';
 	}
@@ -44,6 +65,14 @@
 		columns().forEach( function ( th ) {
 			widths[ th.id ] = round( th.getBoundingClientRect().width / total * 100 );
 		} );
+	}
+
+	function fullName( th ) {
+		var c = th.cloneNode( true );
+		c.querySelectorAll( '.qot-acw-handle, .qot-acw-tip, .screen-reader-text, .sorting-indicators' ).forEach( function ( n ) {
+			n.remove();
+		} );
+		return ( c.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 	}
 
 	function name( th ) {
@@ -117,6 +146,11 @@
 				body.append( 'reset', '1' );
 			} else {
 				body.append( 'widths', JSON.stringify( widths ) );
+				var labels = {};
+				columns().forEach( function ( th ) {
+					labels[ th.id ] = fullName( th );
+				} );
+				body.append( 'labels', JSON.stringify( labels ) );
 			}
 			fetch( cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body } );
 		}, reset ? 0 : 400 );
@@ -242,8 +276,10 @@
 	}
 
 	render();
-	addHandles();
-	showTip();
+	if ( ! EQUAL ) {
+		addHandles();
+		showTip();
+	}
 
 	// Screen Options: showing/hiding a column changes which columns get handles.
 	document.addEventListener( 'change', function ( e ) {
@@ -253,7 +289,10 @@
 				table.tHead.querySelectorAll( '.qot-acw-handle' ).forEach( function ( h ) {
 					h.remove();
 				} );
-				addHandles();
+				render();
+				if ( ! EQUAL ) {
+					addHandles();
+				}
 			}, 50 );
 		}
 	} );

@@ -4,7 +4,7 @@ Tags: resize columns, admin columns, column width, posts list, admin
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,10 +20,12 @@ WordPress shares the width of the admin list columns out evenly, so a short colu
 * The column next to it gives or takes the space, so the table never spills off the screen.
 * Widths are saved for your user account, separately for each screen (Posts, Pages, each custom post type, Media, Comments, Users, categories and tags).
 * Double-click an edge to put that column back to normal, or use Reset column widths in Screen Options.
+* Settings > QOT Resize Admin Columns: choose the grip style (one line, two lines, three lines or dots), make every column the same width, or see and type the exact percentage of each column.
+* The checkbox column always stays narrow; the last column takes the space that is left.
 * Phones and small screens keep the normal WordPress layout.
 * Works with extra columns added by other plugins, such as SEO scores or featured images.
 
-No settings page, no ads, nothing added to your site's front end.
+One small settings page, no ads, nothing added to your site's front end.
 
 Made by [Quick Online Tips](https://www.quickonlinetips.com/), with more tips on [WordPress](https://www.quickonlinetips.com/archives/category/wordpress/).
 
@@ -44,6 +46,10 @@ No. Each user's widths are saved to their own account.
 Open Screen Options at the top of the list and click Reset column widths.
 
 == Changelog ==
+
+= 1.3.0 =
+* Settings page: grip style, same-width columns, and your current widths in percent that you can type in.
+* The checkbox column stays narrow; the last column takes the space that is left.
 
 = 1.2.2 =
 * Drag label shows the plain column name (no hidden "Sort ascending" text).

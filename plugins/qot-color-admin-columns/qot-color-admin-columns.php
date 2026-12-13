@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Give each column of the Posts and Pages admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_CAC_VERSION', '1.2.1' );
+define( 'QOT_CAC_VERSION', '1.3.0' );
 define( 'QOT_CAC_OPTION', 'qot_cac' );
 define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
 
@@ -120,6 +120,20 @@ function qot_cac_template_colors( $template ) {
 }
 
 /**
+ * The ways the header bar can look.
+ *
+ * @return array<string, string> Key => label.
+ */
+function qot_cac_header_styles() {
+	return array(
+		'plain'  => __( 'Plain: white bar, the cleanest', 'qot-color-admin-columns' ),
+		'column' => __( 'Column colours: each heading in its column\'s colour', 'qot-color-admin-columns' ),
+		'band'   => __( 'One bar colour: the whole bar in one soft colour', 'qot-color-admin-columns' ),
+		'strip'  => __( 'Colour strip: a thin line in each column\'s colour under its name', 'qot-color-admin-columns' ),
+	);
+}
+
+/**
  * Settings used until the owner saves.
  *
  * @return array
@@ -130,7 +144,8 @@ function qot_cac_defaults() {
 		'colors'     => qot_cac_template_colors( 'pastel' ),
 		'alternate'  => true,
 		'shade'      => 5,
-		'header'     => false,
+		'header'     => 'plain',
+		'band'       => '#eef0f2',
 		'bold'       => true,
 		'post_types' => array( 'post', 'page' ),
 	);
@@ -144,6 +159,12 @@ function qot_cac_defaults() {
 function qot_cac_settings() {
 	$saved = get_option( QOT_CAC_OPTION, array() );
 	$s     = wp_parse_args( is_array( $saved ) ? $saved : array(), qot_cac_defaults() );
+	// 1.1 saved the heading choice as a tick box.
+	if ( true === $s['header'] ) {
+		$s['header'] = 'column';
+	} elseif ( ! isset( qot_cac_header_styles()[ $s['header'] ] ) ) {
+		$s['header'] = 'plain';
+	}
 	// Columns seen after the last save get their template colour.
 	if ( 'custom' !== $s['template'] ) {
 		$s['colors'] = wp_parse_args( (array) $s['colors'], qot_cac_template_colors( $s['template'] ) );
@@ -179,7 +200,10 @@ function qot_cac_sanitize( $in ) {
 	}
 
 	$out['alternate'] = ! empty( $in['alternate'] );
-	$out['header']    = ! empty( $in['header'] );
+	$header           = isset( $in['header'] ) ? sanitize_key( $in['header'] ) : 'plain';
+	$out['header']    = isset( qot_cac_header_styles()[ $header ] ) ? $header : 'plain';
+	$band             = isset( $in['band'] ) ? sanitize_hex_color( $in['band'] ) : '';
+	$out['band']      = $band ? $band : '#eef0f2';
 	$out['bold']      = ! empty( $in['bold'] );
 	$out['shade']     = isset( $in['shade'] ) ? min( 20, max( 2, absint( $in['shade'] ) ) ) : 5;
 
@@ -233,6 +257,64 @@ function qot_cac_darken( $hex, $percent ) {
 }
 
 /**
+ * A clearer version of a pastel for the thin strip under a heading: same hue,
+ * more colour, medium-light. Greys stay grey. The preview does the same.
+ *
+ * @param string $hex Colour like #aabbcc.
+ * @return string
+ */
+function qot_cac_vivid( $hex ) {
+	$hex = ltrim( $hex, '#' );
+	if ( 3 === strlen( $hex ) ) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+	}
+	$r   = hexdec( substr( $hex, 0, 2 ) ) / 255;
+	$g   = hexdec( substr( $hex, 2, 2 ) ) / 255;
+	$b   = hexdec( substr( $hex, 4, 2 ) ) / 255;
+	$max = max( $r, $g, $b );
+	$min = min( $r, $g, $b );
+	$l   = ( $max + $min ) / 2;
+	$d   = $max - $min;
+	$h   = 0;
+	$sat = 0;
+	if ( $d > 0 ) {
+		$sat = $l > 0.5 ? $d / ( 2 - $max - $min ) : $d / ( $max + $min );
+		if ( $max === $r ) {
+			$h = ( $g - $b ) / $d + ( $g < $b ? 6 : 0 );
+		} elseif ( $max === $g ) {
+			$h = ( $b - $r ) / $d + 2;
+		} else {
+			$h = ( $r - $g ) / $d + 4;
+		}
+		$h /= 6;
+	}
+	$sat = $sat > 0.2 ? max( $sat, 0.55 ) : $sat;
+	$l   = min( $l, 0.72 );
+	$q   = $l < 0.5 ? $l * ( 1 + $sat ) : $l + $sat - $l * $sat;
+	$p   = 2 * $l - $q;
+	$out = '#';
+	foreach ( array( $h + 1 / 3, $h, $h - 1 / 3 ) as $t ) {
+		if ( $t < 0 ) {
+			$t += 1;
+		}
+		if ( $t > 1 ) {
+			$t -= 1;
+		}
+		if ( $t < 1 / 6 ) {
+			$c = $p + ( $q - $p ) * 6 * $t;
+		} elseif ( $t < 1 / 2 ) {
+			$c = $q;
+		} elseif ( $t < 2 / 3 ) {
+			$c = $p + ( $q - $p ) * ( 2 / 3 - $t ) * 6;
+		} else {
+			$c = $p;
+		}
+		$out .= str_pad( dechex( (int) round( $c * 255 ) ), 2, '0', STR_PAD_LEFT );
+	}
+	return $out;
+}
+
+/**
  * Is a colour dark enough to need white text?
  *
  * @param string $hex Colour like #aabbcc.
@@ -273,15 +355,22 @@ function qot_cac_css( $s ) {
 		if ( qot_cac_is_dark( $color ) ) {
 			$css .= $cell . ',' . $cell . ' a,' . $cell . ' .post-state{color:#fff}';
 		}
-		if ( $s['header'] ) {
-			// The heading takes the column's own light colour, with dark text.
-			$head = $color;
-			$sel  = '.wp-list-table>thead>tr>.column-' . $key . ',.wp-list-table>tfoot>tr>.column-' . $key;
-			$text = qot_cac_is_dark( $head ) ? '#fff' : '#1d2327';
-			// Dark text on a coloured heading is easier to read than link blue.
-			$css .= $sel . '{background-color:' . $head . '}';
+		$sel = '.wp-list-table>thead>tr>.column-' . $key . ',.wp-list-table>tfoot>tr>.column-' . $key;
+		if ( 'column' === $s['header'] ) {
+			// The heading takes the column's own light colour; dark text reads better than link blue.
+			$text = qot_cac_is_dark( $color ) ? '#fff' : '#1d2327';
+			$css .= $sel . '{background-color:' . $color . '}';
 			$css .= $sel . ',.wp-list-table>thead>tr>.column-' . $key . ' a,.wp-list-table>tfoot>tr>.column-' . $key . ' a{color:' . $text . '}';
+		} elseif ( 'strip' === $s['header'] ) {
+			$css .= $sel . '{box-shadow:inset 0 -4px 0 ' . qot_cac_vivid( $color ) . '}';
 		}
+	}
+	if ( 'band' === $s['header'] ) {
+		$band = $s['band'] ? $s['band'] : '#eef0f2';
+		$text = qot_cac_is_dark( $band ) ? '#fff' : '#1d2327';
+		$sel  = '.wp-list-table>thead>tr>*,.wp-list-table>tfoot>tr>*';
+		$css .= $sel . '{background-color:' . $band . '}';
+		$css .= '.wp-list-table>thead>tr>th,.wp-list-table>thead>tr>th a,.wp-list-table>tfoot>tr>th,.wp-list-table>tfoot>tr>th a{color:' . $text . '}';
 	}
 	return $css;
 }
@@ -500,6 +589,40 @@ function qot_cac_admin_script() {
 		}
 		return out;
 	}
+	function vivid( hex ) {
+		hex = hex.replace( '#', '' );
+		if ( 3 === hex.length ) {
+			hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+		}
+		var r = parseInt( hex.substr( 0, 2 ), 16 ) / 255, g = parseInt( hex.substr( 2, 2 ), 16 ) / 255, b = parseInt( hex.substr( 4, 2 ), 16 ) / 255;
+		var max = Math.max( r, g, b ), min = Math.min( r, g, b ), l = ( max + min ) / 2, d = max - min, h = 0, sat = 0;
+		if ( d > 0 ) {
+			sat = l > 0.5 ? d / ( 2 - max - min ) : d / ( max + min );
+			if ( max === r ) {
+				h = ( g - b ) / d + ( g < b ? 6 : 0 );
+			} else if ( max === g ) {
+				h = ( b - r ) / d + 2;
+			} else {
+				h = ( r - g ) / d + 4;
+			}
+			h /= 6;
+		}
+		sat = sat > 0.2 ? Math.max( sat, 0.55 ) : sat;
+		l = Math.min( l, 0.72 );
+		var q = l < 0.5 ? l * ( 1 + sat ) : l + sat - l * sat, p = 2 * l - q, out = '#';
+		[ h + 1 / 3, h, h - 1 / 3 ].forEach( function ( t ) {
+			if ( t < 0 ) {
+				t += 1;
+			}
+			if ( t > 1 ) {
+				t -= 1;
+			}
+			var c = t < 1 / 6 ? p + ( q - p ) * 6 * t : ( t < 1 / 2 ? q : ( t < 2 / 3 ? p + ( q - p ) * ( 2 / 3 - t ) * 6 : p ) );
+			var n = Math.round( c * 255 );
+			out += ( n < 16 ? '0' : '' ) + n.toString( 16 );
+		} );
+		return out;
+	}
 	function isDark( hex ) {
 		hex = hex.replace( '#', '' );
 		var r = parseInt( hex.substr( 0, 2 ), 16 ), g = parseInt( hex.substr( 2, 2 ), 16 ), b = parseInt( hex.substr( 4, 2 ), 16 );
@@ -520,6 +643,7 @@ function qot_cac_admin_script() {
 			var def = data.defaults[ key ] || '';
 			btn.disabled = colorOf( key ).toLowerCase() === def.toLowerCase();
 		} );
+		el( '#qcc-band-reset' ).disabled = '#eef0f2' === el( '[name="qot_cac[band]"]' ).value.toLowerCase();
 		form.querySelectorAll( '.qcc-tpl' ).forEach( function ( l ) {
 			l.classList.toggle( 'is-on', l.querySelector( 'input' ).checked );
 		} );
@@ -535,16 +659,21 @@ function qot_cac_admin_script() {
 	function draw() {
 		var alt = el( '[name="qot_cac[alternate]"]' ).checked;
 		var shade = parseInt( el( '[name="qot_cac[shade]"]' ).value, 10 ) || 5;
-		var head = el( '[name="qot_cac[header]"]' ).checked;
+		var head = ( form.querySelector( '[name="qot_cac[header]"]:checked' ) || {} ).value || 'plain';
+		var band = el( '[name="qot_cac[band]"]' ).value;
+		el( '#qcc-band-row' ).style.display = 'band' === head ? '' : 'none';
 		var bold = el( '[name="qot_cac[bold]"]' ).checked;
 		var shown = keys.slice( 0, 7 );
-		var h = '<table><thead><tr><th class="cb"><i></i></th>';
+		var bandStyle = 'band' === head ? ' style="background:' + band + '"' : '';
+		var bandCls = 'band' === head ? ( isDark( band ) ? ' class="dark"' : ' class="ink"' ) : '';
+		var h = '<table><thead><tr><th class="cb"' + bandStyle + '><i></i></th>';
 		shown.forEach( function ( key ) {
-			var c = colorOf( key ), style = '', cls = '';
-			if ( c && head ) {
-				var hc = c;
-				style = ' style="background:' + hc + '"';
-				cls = isDark( hc ) ? ' class="dark"' : ' class="ink"';
+			var c = colorOf( key ), style = bandStyle, cls = bandCls;
+			if ( c && 'column' === head ) {
+				style = ' style="background:' + c + '"';
+				cls = isDark( c ) ? ' class="dark"' : ' class="ink"';
+			} else if ( c && 'strip' === head ) {
+				style = ' style="box-shadow:inset 0 -4px 0 ' + vivid( c ) + '"';
 			}
 			h += '<th' + cls + style + '><span class="l"' + ( bold ? ' style="font-weight:600"' : '' ) + '>' + esc( data.columns[ key ] ) + '</span></th>';
 		} );
@@ -580,10 +709,10 @@ function qot_cac_admin_script() {
 	form.addEventListener( 'input', function ( e ) {
 		var t = e.target;
 		// Picking a colour switches that column on and the template to "My own colours".
-		if ( t.matches( 'input[type=color]' ) ) {
+		if ( t.matches( 'input[type=color][data-key]' ) ) {
 			el( '[name="qot_cac[use][' + t.dataset.key + ']"]' ).checked = true;
 		}
-		if ( t.matches( 'input[type=color], .qcc-use input' ) ) {
+		if ( t.matches( 'input[type=color][data-key], .qcc-use input' ) ) {
 			el( '#qcc-tpl-custom' ).checked = true;
 		}
 		draw();
@@ -602,6 +731,13 @@ function qot_cac_admin_script() {
 		draw();
 	} );
 	form.addEventListener( 'click', function ( e ) {
+		var bandReset = e.target.closest( '#qcc-band-reset' );
+		if ( bandReset ) {
+			e.preventDefault();
+			el( '[name="qot_cac[band]"]' ).value = '#eef0f2';
+			draw();
+			return;
+		}
 		var btn = e.target.closest( '.qcc-reset' );
 		if ( ! btn ) {
 			return;
@@ -699,9 +835,27 @@ function qot_cac_render_page() {
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Column headings', 'qot-color-admin-columns' ); ?></th>
+							<th scope="row"><?php esc_html_e( 'Header bar', 'qot-color-admin-columns' ); ?></th>
 							<td>
-								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[header]" value="1" <?php checked( $s['header'] ); ?>> <?php esc_html_e( 'Colour the headings too, in the column colour with dark text', 'qot-color-admin-columns' ); ?></label><br>
+								<fieldset>
+									<?php foreach ( qot_cac_header_styles() as $style => $label ) : ?>
+										<label style="display:block;margin:0 0 6px"><input type="radio" name="<?php echo esc_attr( $name ); ?>[header]" value="<?php echo esc_attr( $style ); ?>" <?php checked( $s['header'], $style ); ?>> <?php echo esc_html( $label ); ?></label>
+									<?php endforeach; ?>
+								</fieldset>
+								<p class="description"><?php esc_html_e( 'The row of column names at the top (and bottom) of the list.', 'qot-color-admin-columns' ); ?></p>
+							</td>
+						</tr>
+						<tr id="qcc-band-row">
+							<th scope="row"><label for="qcc-band"><?php esc_html_e( 'Bar colour', 'qot-color-admin-columns' ); ?></label></th>
+							<td class="qcc-cols">
+								<input type="color" id="qcc-band" name="<?php echo esc_attr( $name ); ?>[band]" value="<?php echo esc_attr( $s['band'] ); ?>">
+								<button type="button" class="button-link qcc-reset" id="qcc-band-reset"><?php esc_html_e( 'Reset', 'qot-color-admin-columns' ); ?></button>
+								<p class="description"><?php esc_html_e( 'A soft colour works best. A dark one gets white text by itself.', 'qot-color-admin-columns' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Column names', 'qot-color-admin-columns' ); ?></th>
+							<td>
 								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[bold]" value="1" <?php checked( $s['bold'] ); ?>> <?php esc_html_e( 'Make the column names bold', 'qot-color-admin-columns' ); ?></label>
 								<p class="description"><?php esc_html_e( 'Bold names stand out better at the top of a long list.', 'qot-color-admin-columns' ); ?></p>
 							</td>

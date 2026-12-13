@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Resize Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Drag the edges of the column headers on any admin list (Posts, Pages, Media, Comments, Users) to set how wide each column is. Widths are saved for you, per screen.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_ACW_VERSION', '1.2.0' );
+define( 'QOT_ACW_VERSION', '1.2.1' );
 define( 'QOT_ACW_META', 'qot_acw_widths' );
 
 /**
@@ -44,8 +44,8 @@ add_action( 'admin_enqueue_scripts', function () {
 		return;
 	}
 	$url = plugin_dir_url( __FILE__ );
-	wp_enqueue_style( 'qot-acw', $url . 'assets/qot-acw.css', array(), QOT_ACW_VERSION );
-	wp_enqueue_script( 'qot-acw', $url . 'assets/qot-acw.js', array(), QOT_ACW_VERSION, true );
+	wp_enqueue_style( 'qot-acw', $url . 'admin/qot-acw.css', array(), QOT_ACW_VERSION );
+	wp_enqueue_script( 'qot-acw', $url . 'admin/qot-acw.js', array(), QOT_ACW_VERSION, true );
 
 	$all = qot_acw_get_all();
 	wp_localize_script(

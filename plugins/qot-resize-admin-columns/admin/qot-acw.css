@@ -222,7 +222,12 @@ table.wp-list-table thead th {
 	}
 }
 
-/* "Column settings" button beside Screen Options. */
+/* "Column settings" button beside Screen Options (same float and gap as WordPress's own two). */
+#screen-meta-links .qot-acw-settings-link {
+	float: left;
+	margin: 0 0 0 6px;
+}
+
 #screen-meta-links .qot-acw-settings-link .show-settings::after {
 	content: "\f111";
 	font: normal 16px/1 dashicons;

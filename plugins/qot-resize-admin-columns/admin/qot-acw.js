@@ -287,7 +287,7 @@
 		a.href = cfg.settings;
 		a.textContent = cfg.settingsText;
 		wrap.appendChild( a );
-		links.appendChild( wrap ); // the toggles float right, so the last one sits furthest left
+		links.insertBefore( wrap, links.firstChild ); // floats left like WordPress's own two, so it sits first
 	}
 
 	render();

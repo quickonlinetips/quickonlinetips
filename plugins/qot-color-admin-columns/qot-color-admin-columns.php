@@ -551,6 +551,28 @@ function qot_cac_screen_options_script() {
 			)
 		) . ';' . <<<'JS'
 ( function () {
+	// QOT boxes save by themselves, so they sit below Screen Options' Apply button,
+	// which only saves WordPress's own settings. Lists without Apply keep them in place.
+	function qotBelowApply( box, first ) {
+		var apply = document.getElementById( 'screen-options-apply' );
+		if ( ! box || ! apply ) {
+			return;
+		}
+		var after = apply.closest( 'p' ) || apply;
+		var wrap = document.getElementById( 'qot-screen-extras' );
+		if ( ! wrap ) {
+			wrap = document.createElement( 'div' );
+			wrap.id = 'qot-screen-extras';
+			wrap.style.cssText = 'margin-top:12px;padding-top:4px;border-top:1px solid #dcdcde';
+			after.parentNode.insertBefore( wrap, after.nextSibling );
+		}
+		if ( first ) {
+			wrap.insertBefore( box, wrap.firstChild );
+		} else {
+			wrap.appendChild( box );
+		}
+	}
+	qotBelowApply( document.querySelector( '.qcc-screen-options' ), true );
 	var on = document.getElementById( 'qcc-so-on' ), tpl = document.getElementById( 'qcc-so-tpl' );
 	if ( ! on || ! tpl ) {
 		return;

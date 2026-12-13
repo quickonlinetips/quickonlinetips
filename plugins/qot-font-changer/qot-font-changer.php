@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Font Changer
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       See which fonts your theme uses and where, then swap any of them for a fast, web-safe font in one click. Or set the font and weight for body text, headings, the site title, menus, buttons and code. Changes fonts only, never your theme files.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_FONT_CHANGER_OPTION', 'qot_font_changer' );
-define( 'QOT_FONT_CHANGER_VERSION', '1.0' );
+define( 'QOT_FONT_CHANGER_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

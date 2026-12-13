@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Editor Colors
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Pick a colour scheme, text size and line spacing for the code editor in Appearance > Theme File Editor, Tools > Plugin File Editor and Additional CSS. A button above the editor turns the colours on and off.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_EDITOR_COLORS_OPTION', 'qot_editor_colors' );
-define( 'QOT_EDITOR_COLORS_VERSION', '1.0' );
+define( 'QOT_EDITOR_COLORS_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

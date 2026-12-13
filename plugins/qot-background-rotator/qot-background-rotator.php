@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Background Rotator
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Your site's background changes colour on every page, from a set of colours you choose. Pick a ready-made set (pastels, dark pastels, earth, sea, greys) or make your own.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_BACKGROUND_ROTATOR_OPTION', 'qot_background_rotator' );
-define( 'QOT_BACKGROUND_ROTATOR_VERSION', '1.0' );
+define( 'QOT_BACKGROUND_ROTATOR_VERSION', '0.1.0' );
 define( 'QOT_BACKGROUND_ROTATOR_MAX', 10 );
 
 require_once __DIR__ . '/includes/admin-common.php';

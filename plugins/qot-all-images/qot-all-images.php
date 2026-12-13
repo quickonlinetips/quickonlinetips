@@ -3,7 +3,7 @@
  * Plugin Name:       QOT All Images
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       One shortcode builds an image archive: the pictures from your posts as a grid of thumbnails, each linking to its post. A light, fast way for readers to browse your blog by its pictures.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_ALL_IMAGES_OPTION', 'qot_all_images' );
-define( 'QOT_ALL_IMAGES_VERSION', '1.0' );
+define( 'QOT_ALL_IMAGES_VERSION', '0.1.0' );
 define( 'QOT_ALL_IMAGES_META', '_qot_all_images' );
 define( 'QOT_ALL_IMAGES_COUNT', '_qot_all_images_count' );
 

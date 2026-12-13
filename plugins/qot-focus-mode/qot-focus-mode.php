@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Focus Mode
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Adds a Focus button to your posts. One click hides the header, sidebars, footer and everything else, leaving just the post to read. One more click brings the page back. No setup needed.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_FOCUS_MODE_OPTION', 'qot_focus_mode' );
-define( 'QOT_FOCUS_MODE_VERSION', '1.0' );
+define( 'QOT_FOCUS_MODE_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

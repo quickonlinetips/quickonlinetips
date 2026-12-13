@@ -3,7 +3,7 @@
  * Plugin Name:       QOT HTML Rotator
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Rotate several HTML boxes (ads, banners, offers, notes) in one sidebar widget or shortcode. Give each box a weight, like 1:1 or 5:1, and visitors see them in that ratio. Works with page caching.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_HTML_ROTATOR_OPTION', 'qot_html_rotator' );
-define( 'QOT_HTML_ROTATOR_VERSION', '1.0' );
+define( 'QOT_HTML_ROTATOR_VERSION', '0.1.0' );
 define( 'QOT_HTML_ROTATOR_MAX', 30 );
 
 require_once __DIR__ . '/includes/admin-common.php';

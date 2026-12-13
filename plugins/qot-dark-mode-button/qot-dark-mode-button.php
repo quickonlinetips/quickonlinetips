@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Dark Mode Button
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       A small button on your posts that switches the post to light text on a dark background, and back. Only the post changes; the rest of your site stays as it is.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_DARK_MODE_BUTTON_OPTION', 'qot_dark_mode_button' );
-define( 'QOT_DARK_MODE_BUTTON_VERSION', '1.0' );
+define( 'QOT_DARK_MODE_BUTTON_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

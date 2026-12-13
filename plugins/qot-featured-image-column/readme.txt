@@ -4,7 +4,7 @@ Tags: featured image, thumbnail, admin column, missing featured image, image seo
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,11 +61,11 @@ Yes, with the `qot_featured_image_column_post_types` filter, which receives the 
 
 == Changelog ==
 
-= 1.1.0 =
+= 0.2.0 =
 * New: "No Featured Image" view with a count.
 * New: Small, No alt, File missing and Broken badges.
 * New: bigger preview on hover and keyboard focus.
 * Changed: WooCommerce products are skipped (they already have an image column).
 
-= 1.0.0 =
+= 0.1.0 =
 * First release.

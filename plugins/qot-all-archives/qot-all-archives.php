@@ -3,7 +3,7 @@
  * Plugin Name:       QOT All Archives
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       One shortcode builds a complete archives page: every category (or tag) in its own box, with its latest posts and a "View all" link. Columns, colours and post counts are yours to set, and the page is cached so it stays fast.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_ALL_ARCHIVES_OPTION', 'qot_all_archives' );
-define( 'QOT_ALL_ARCHIVES_VERSION', '1.0' );
+define( 'QOT_ALL_ARCHIVES_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

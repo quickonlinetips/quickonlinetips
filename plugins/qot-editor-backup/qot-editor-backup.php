@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Editor Backup
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Adds Copy and Download buttons above the Theme File Editor and Plugin File Editor, so you can save a backup of any file before you change it. Downloads can carry the date and time in their name.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_EDITOR_BACKUP_OPTION', 'qot_editor_backup' );
-define( 'QOT_EDITOR_BACKUP_VERSION', '1.0' );
+define( 'QOT_EDITOR_BACKUP_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Widget Areas
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Adds new widget areas to any theme: below the header, before and after posts, below the comments, at the top and bottom of the sidebar and above the footer. Fill them in Appearance > Widgets; empty areas add nothing.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_WIDGET_AREAS_OPTION', 'qot_widget_areas' );
-define( 'QOT_WIDGET_AREAS_VERSION', '1.0' );
+define( 'QOT_WIDGET_AREAS_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

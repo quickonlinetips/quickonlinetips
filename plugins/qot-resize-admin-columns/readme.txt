@@ -4,7 +4,7 @@ Tags: resize columns, admin columns, column width, posts list, admin
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.3
+Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ Open Screen Options at the top of the list and click Reset column widths.
 
 == Changelog ==
 
-= 1.4.3 =
+= 0.1.0 =
 * First release: drag the grip lines between column headings to resize admin list columns, with a guide line, live widths and Esc to cancel.
 * Settings page: grip style (one line, two lines, three lines or dots), same-width columns, and your current widths in percent with Make equal and Undo.
 * Lists open at your saved widths straight away; the checkbox column stays narrow.

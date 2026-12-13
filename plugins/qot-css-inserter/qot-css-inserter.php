@@ -3,7 +3,7 @@
  * Plugin Name:       QOT CSS Inserter
  * Plugin URI:        https://www.quickonlinetips.com/archives/wordpress-plugins/
  * Description:       Paste your own CSS in one simple box and it's added to every page. A second box keeps CSS for one theme only, so nothing is lost when you switch themes. Pretty print, copy, download and a live preview of your site.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOT_CSS_INSERTER_OPTION', 'qot_css_inserter' );
-define( 'QOT_CSS_INSERTER_VERSION', '1.0' );
+define( 'QOT_CSS_INSERTER_VERSION', '0.1.0' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 

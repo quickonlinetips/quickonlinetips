@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Code Inserter
  * Plugin URI:        https://www.quickonlinetips.com/archives/qot-code-inserter-wordpress-plugin/
  * Description:       Paste any code (analytics, ads, banners, forms) and pick where it goes: the page head, before or after posts, after a paragraph, the sidebar, the footer and more. A live map shows each spot. Tiny, no PHP to break your site.
- * Version:           1.0
+ * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips

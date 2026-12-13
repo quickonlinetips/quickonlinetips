@@ -3,39 +3,136 @@ table.wp-list-table thead th {
 	position: relative;
 }
 
+/* The drag handle: a 12px hit area on each column edge. */
 .qot-acw-handle {
 	position: absolute;
 	top: 0;
-	right: -4px;
-	width: 8px;
+	right: -6px;
+	width: 12px;
 	height: 100%;
 	cursor: col-resize;
-	z-index: 2;
+	z-index: 3;
 }
 
-.qot-acw-handle::after {
+/* Always-visible grip: two short bars, so people can see the edge is movable. */
+.qot-acw-handle::before {
 	content: "";
 	position: absolute;
-	top: 20%;
-	bottom: 20%;
+	top: 50%;
 	left: 3px;
-	width: 2px;
+	width: 6px;
+	height: 18px;
+	margin-top: -9px;
+	border-left: 2px solid #a7aaad;
+	border-right: 2px solid #a7aaad;
+	box-sizing: border-box;
 	border-radius: 1px;
-	background: #c3c4c7;
+	transition: border-color .15s, height .15s, margin-top .15s;
+}
+
+/* Hover and drag: blue full-height line with a stronger grip. */
+.qot-acw-handle:hover::before,
+.qot-acw-handle.is-active::before {
+	border-color: #2271b1;
+	height: 100%;
+	margin-top: 0;
+	top: 0;
+}
+
+/* Label above the handle: "Drag to resize", or live widths while dragging. */
+.qot-acw-handle .qot-acw-label {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 4px 8px;
+	border-radius: 4px;
+	background: #1d2327;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+	white-space: nowrap;
+	pointer-events: none;
 	opacity: 0;
 	transition: opacity .15s;
 }
 
-table.wp-list-table thead:hover .qot-acw-handle::after {
+.qot-acw-handle .qot-acw-label::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	margin-left: -5px;
+	border: 5px solid transparent;
+	border-top-color: #1d2327;
+}
+
+.qot-acw-handle:hover .qot-acw-label,
+.qot-acw-handle.is-active .qot-acw-label {
 	opacity: 1;
 }
 
-.qot-acw-handle:hover::after,
-.qot-acw-handle.is-active::after {
-	background: #2271b1;
-	top: 0;
-	bottom: 0;
-	opacity: 1;
+/* One-time tip: the grips pulse gently until the tip is closed. */
+.qot-acw-tip-on .qot-acw-handle::before {
+	border-color: #2271b1;
+	animation: qot-acw-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes qot-acw-pulse {
+	50% { opacity: .35; }
+}
+
+.qot-acw-tip {
+	position: absolute;
+	top: calc(100% + 10px);
+	left: 50%;
+	transform: translateX(-50%);
+	width: 260px;
+	padding: 12px 14px;
+	border-radius: 6px;
+	background: #fff;
+	border: 1px solid #2271b1;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+	white-space: normal;
+	text-align: left;
+	cursor: default;
+	z-index: 10;
+}
+
+.qot-acw-tip::before {
+	content: "";
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	margin-left: -7px;
+	border: 7px solid transparent;
+	border-bottom-color: #2271b1;
+}
+
+.qot-acw-tip strong {
+	display: block;
+	margin-bottom: 4px;
+}
+
+.qot-acw-tip .button {
+	margin-top: 8px;
+}
+
+/* While dragging, only the active handle shows its label. */
+body.qot-acw-dragging .qot-acw-handle:not(.is-active) .qot-acw-label {
+	opacity: 0;
+}
+
+body.qot-acw-dragging .qot-acw-handle:not(.is-active)::before {
+	border-color: #a7aaad;
+	height: 18px;
+	top: 50%;
+	margin-top: -9px;
 }
 
 body.qot-acw-dragging,
@@ -45,13 +142,14 @@ body.qot-acw-dragging * {
 }
 
 /* Long words and URLs wrap instead of spilling into the next column. */
-table.wp-list-table td {
+table.wp-list-table td,
+table.wp-list-table thead th {
 	overflow-wrap: anywhere;
 }
 
 .rtl .qot-acw-handle {
 	right: auto;
-	left: -4px;
+	left: -6px;
 }
 
 .qot-acw-options {
@@ -64,7 +162,14 @@ table.wp-list-table td {
 
 /* Phones keep WordPress's own stacked layout. */
 @media screen and (max-width: 782px) {
-	.qot-acw-handle {
+	.qot-acw-handle,
+	.qot-acw-tip {
 		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.qot-acw-tip-on .qot-acw-handle::before {
+		animation: none;
 	}
 }

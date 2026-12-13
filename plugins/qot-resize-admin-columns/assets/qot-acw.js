@@ -9,6 +9,7 @@
 	}
 
 	var MIN = 4; // smallest column, in % of the table width
+	var LABEL = 'Drag to resize';
 	var widths = {};
 	Object.keys( cfg.widths || {} ).forEach( function ( k ) {
 		widths[ k ] = parseFloat( cfg.widths[ k ] );
@@ -45,6 +46,60 @@
 		} );
 	}
 
+	function name( th ) {
+		var t = Array.prototype.filter.call( th.childNodes, function ( n ) {
+			return ! ( n.classList && n.classList.contains( 'qot-acw-handle' ) );
+		} ).map( function ( n ) {
+			return n.textContent;
+		} ).join( ' ' ).replace( /\s+/g, ' ' ).trim();
+		return t.length > 18 ? t.slice( 0, 16 ) + '…' : t || th.id;
+	}
+
+	// One-time tip so people know the column edges can be dragged.
+	var tip = null;
+	function showTip() {
+		if ( cfg.tipSeen || window.matchMedia( '(max-width: 782px)' ).matches ) {
+			return;
+		}
+		var first = table.tHead.querySelector( '.qot-acw-handle' );
+		var primary = table.tHead.querySelector( 'th.column-primary .qot-acw-handle' ) || first;
+		if ( ! primary ) {
+			return;
+		}
+		tip = document.createElement( 'div' );
+		tip.className = 'qot-acw-tip';
+		tip.setAttribute( 'role', 'note' );
+		tip.innerHTML = '<strong>You can resize these columns</strong>Drag the grip lines between the column headings to make a column wider or narrower. Double-click a line to undo. Your widths are saved.<br><button type="button" class="button button-primary button-small">Got it</button>';
+		tip.addEventListener( 'mousedown', function ( e ) {
+			e.stopPropagation();
+		} );
+		tip.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			e.stopPropagation();
+			if ( e.target.tagName === 'BUTTON' ) {
+				closeTip( true );
+			}
+		} );
+		primary.appendChild( tip );
+		table.classList.add( 'qot-acw-tip-on' );
+	}
+
+	function closeTip( remember ) {
+		if ( ! tip ) {
+			return;
+		}
+		tip.remove();
+		tip = null;
+		table.classList.remove( 'qot-acw-tip-on' );
+		if ( remember ) {
+			cfg.tipSeen = true;
+			var body = new URLSearchParams();
+			body.append( 'action', 'qot_acw_tip_seen' );
+			body.append( 'nonce', cfg.nonce );
+			fetch( cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body } );
+		}
+	}
+
 	function round( n ) {
 		return Math.round( n * 100 ) / 100;
 	}
@@ -74,8 +129,11 @@
 			}
 			var h = document.createElement( 'span' );
 			h.className = 'qot-acw-handle';
-			h.title = 'Drag to resize. Double-click to undo.';
 			h.setAttribute( 'aria-hidden', 'true' );
+			var label = document.createElement( 'span' );
+			label.className = 'qot-acw-label';
+			label.textContent = LABEL;
+			h.appendChild( label );
 			h.addEventListener( 'mousedown', startDrag );
 			h.addEventListener( 'dblclick', function ( e ) {
 				e.preventDefault();
@@ -99,7 +157,10 @@
 		e.preventDefault();
 		e.stopPropagation();
 
-		var th = e.target.parentNode;
+		var handle = e.currentTarget;
+		var th = handle.parentNode;
+		var label = handle.querySelector( '.qot-acw-label' );
+		closeTip( true );
 		var cols = columns();
 		var next = cols[ cols.indexOf( th ) + 1 ];
 		if ( ! next ) {
@@ -111,22 +172,26 @@
 		render();
 
 		var total = table.getBoundingClientRect().width;
+		var min = Math.max( MIN, 70 / total * 100 ); // never narrower than about 70px
 		var startX = e.clientX;
 		var a0 = widths[ th.id ];
 		var b0 = widths[ next.id ];
 		var rtl = document.documentElement.dir === 'rtl';
+		var nameA = name( th );
+		var nameB = name( next );
 
 		document.body.classList.add( 'qot-acw-dragging' );
-		e.target.classList.add( 'is-active' );
+		handle.classList.add( 'is-active' );
 
 		function move( ev ) {
 			var d = ( ev.clientX - startX ) / total * 100;
 			if ( rtl ) {
 				d = -d;
 			}
-			d = Math.max( MIN - a0, Math.min( b0 - MIN, d ) );
+			d = Math.max( Math.min( 0, min - a0 ), Math.min( Math.max( 0, b0 - min ), d ) );
 			widths[ th.id ] = round( a0 + d );
 			widths[ next.id ] = round( b0 - d );
+			label.textContent = nameA + ' ' + Math.round( widths[ th.id ] ) + '%  |  ' + nameB + ' ' + Math.round( widths[ next.id ] ) + '%';
 			render();
 		}
 
@@ -134,7 +199,8 @@
 			document.removeEventListener( 'mousemove', move );
 			document.removeEventListener( 'mouseup', up );
 			document.body.classList.remove( 'qot-acw-dragging' );
-			e.target.classList.remove( 'is-active' );
+			handle.classList.remove( 'is-active' );
+			label.textContent = LABEL;
 			save();
 		}
 
@@ -144,11 +210,13 @@
 
 	render();
 	addHandles();
+	showTip();
 
 	// Screen Options: showing/hiding a column changes which columns get handles.
 	document.addEventListener( 'change', function ( e ) {
 		if ( e.target.classList && e.target.classList.contains( 'hide-column-tog' ) ) {
 			setTimeout( function () {
+				closeTip( false );
 				table.tHead.querySelectorAll( '.qot-acw-handle' ).forEach( function ( h ) {
 					h.remove();
 				} );

@@ -221,3 +221,13 @@ table.wp-list-table thead th {
 		animation: none;
 	}
 }
+
+/* "Column settings" button beside Screen Options. */
+#screen-meta-links .qot-acw-settings-link .show-settings::after {
+	content: "\f111";
+	font: normal 16px/1 dashicons;
+	position: relative;
+	top: 3px;
+	margin-left: 4px;
+	color: #787c82;
+}

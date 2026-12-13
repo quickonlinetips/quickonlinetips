@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Resize Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Drag the edges of the column headers on any admin list (Posts, Pages, Media, Comments, Users) to set how wide each column is, or make every column equal. Widths are saved for you, per screen.
- * Version:           1.3.2
+ * Version:           1.4.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_ACW_VERSION', '1.3.2' );
+define( 'QOT_ACW_VERSION', '1.4.0' );
 define( 'QOT_ACW_META', 'qot_acw_widths' );
 define( 'QOT_ACW_LABELS', 'qot_acw_labels' );
 define( 'QOT_ACW_OPTION', 'qot_resize_admin_columns' );
@@ -150,9 +150,65 @@ add_action( 'admin_enqueue_scripts', function () {
 			'grip'    => $set['grip'],
 			'mode'    => $set['mode'],
 			// Column names already saved, so the script only sends them when they change.
+			'settings' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=qot-resize-admin-columns' ) : '',
+			'settingsText' => __( 'Column settings', 'qot-resize-admin-columns' ),
 			'labels'  => isset( $labels[ $screen->id ] ) ? (object) $labels[ $screen->id ] : new stdClass(),
 		)
 	);
+} );
+
+/**
+ * The width CSS for one list screen. Printed in the page head so the list is
+ * drawn at the saved widths straight away (no jump on every page), and built
+ * the same way as render() in admin/qot-acw.js, so the script changes nothing.
+ * The last visible column gets no width and takes the space that is left, so
+ * the checkbox column keeps its own narrow width.
+ */
+function qot_acw_width_css( $screen ) {
+	$set  = qot_resize_admin_columns_settings();
+	$all  = qot_acw_get_all();
+	$heads = get_column_headers( $screen );
+	if ( empty( $heads ) ) {
+		return '';
+	}
+	$hidden = get_hidden_columns( $screen );
+	$cols   = array();
+	foreach ( array_keys( $heads ) as $key ) {
+		if ( 'cb' !== $key && ! in_array( $key, $hidden, true ) ) {
+			$cols[] = $key;
+		}
+	}
+	$equal = ( 'equal' === $set['mode'] );
+	$saved = isset( $all[ $screen->id ] ) ? $all[ $screen->id ] : array();
+	if ( count( $cols ) < 2 || ( ! $equal && empty( $saved ) ) ) {
+		return '';
+	}
+	$room   = 97; // what is left after the narrow checkbox column
+	$widths = array();
+	$sum    = 0;
+	foreach ( array_slice( $cols, 0, -1 ) as $key ) {
+		$v = $equal ? $room / count( $cols ) : ( isset( $saved[ $key ] ) ? (float) $saved[ $key ] : 0 );
+		if ( $v ) {
+			$widths[ $key ] = $v;
+			$sum           += $v;
+		}
+	}
+	$autos = count( $cols ) - count( $widths );
+	$cap   = $room - $autos * 6;
+	$scale = $sum > $cap ? $cap / $sum : 1;
+	$css   = 'table.wp-list-table{table-layout:fixed}table.wp-list-table thead th{box-sizing:border-box}';
+	foreach ( $widths as $key => $v ) {
+		$css .= 'table.wp-list-table thead th#' . sanitize_html_class( $key ) . '{width:' . round( $v * $scale, 2 ) . '%}';
+	}
+	return '@media screen and (min-width:783px){' . $css . '}';
+}
+
+add_action( 'admin_head', function () {
+	$screen = get_current_screen();
+	if ( ! qot_acw_is_list_screen( $screen ) ) {
+		return;
+	}
+	echo '<style id="qot-acw-widths">' . qot_acw_width_css( $screen ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from sanitized keys and numbers.
 } );
 
 /**

@@ -15,9 +15,13 @@
 		widths[ k ] = parseFloat( cfg.widths[ k ] );
 	} );
 
-	var style = document.createElement( 'style' );
-	style.id = 'qot-acw-widths';
-	document.head.appendChild( style );
+	// The page head already has the widths (printed by PHP, so nothing jumps); reuse that tag.
+	var style = document.getElementById( 'qot-acw-widths' );
+	if ( ! style ) {
+		style = document.createElement( 'style' );
+		style.id = 'qot-acw-widths';
+		document.head.appendChild( style );
+	}
 
 	var EQUAL = cfg.mode === 'equal';
 	table.classList.add( 'qot-acw-grip-' + ( cfg.grip || 'two' ) );
@@ -31,9 +35,7 @@
 			style.textContent = '';
 			return;
 		}
-		var total = table.getBoundingClientRect().width || 1;
-		var cb = table.tHead.querySelector( '.check-column' );
-		var room = 100 - ( cb && cb.offsetWidth ? cb.offsetWidth / total * 100 : 0 );
+		var room = 97; // what is left after the narrow checkbox column (same as the PHP)
 		var others = cols.slice( 0, -1 );
 		var set = {};
 		var sum = 0;
@@ -273,6 +275,19 @@
 		document.addEventListener( 'mousemove', move );
 		document.addEventListener( 'mouseup', up );
 		document.addEventListener( 'keydown', key );
+	}
+
+	// "Column settings" button beside Screen Options and Help, for admins.
+	var links = document.getElementById( 'screen-meta-links' );
+	if ( cfg.settings && links ) {
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'screen-meta-toggle qot-acw-settings-link';
+		var a = document.createElement( 'a' );
+		a.className = 'button show-settings';
+		a.href = cfg.settings;
+		a.textContent = cfg.settingsText;
+		wrap.appendChild( a );
+		links.insertBefore( wrap, links.firstChild );
 	}
 
 	render();

@@ -1,0 +1,70 @@
+/* QOT Admin Column Widths */
+table.wp-list-table thead th {
+	position: relative;
+}
+
+.qot-acw-handle {
+	position: absolute;
+	top: 0;
+	right: -4px;
+	width: 8px;
+	height: 100%;
+	cursor: col-resize;
+	z-index: 2;
+}
+
+.qot-acw-handle::after {
+	content: "";
+	position: absolute;
+	top: 20%;
+	bottom: 20%;
+	left: 3px;
+	width: 2px;
+	border-radius: 1px;
+	background: #c3c4c7;
+	opacity: 0;
+	transition: opacity .15s;
+}
+
+table.wp-list-table thead:hover .qot-acw-handle::after {
+	opacity: 1;
+}
+
+.qot-acw-handle:hover::after,
+.qot-acw-handle.is-active::after {
+	background: #2271b1;
+	top: 0;
+	bottom: 0;
+	opacity: 1;
+}
+
+body.qot-acw-dragging,
+body.qot-acw-dragging * {
+	cursor: col-resize !important;
+	user-select: none !important;
+}
+
+/* Long words and URLs wrap instead of spilling into the next column. */
+table.wp-list-table td {
+	overflow-wrap: anywhere;
+}
+
+.rtl .qot-acw-handle {
+	right: auto;
+	left: -4px;
+}
+
+.qot-acw-options {
+	margin-top: 12px;
+}
+
+.qot-acw-options p {
+	margin: 4px 0 8px;
+}
+
+/* Phones keep WordPress's own stacked layout. */
+@media screen and (max-width: 782px) {
+	.qot-acw-handle {
+		display: none;
+	}
+}

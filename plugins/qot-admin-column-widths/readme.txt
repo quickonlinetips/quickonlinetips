@@ -1,0 +1,47 @@
+=== QOT Admin Column Widths ===
+Contributors: quickonlinetips
+Tags: admin columns, column width, posts list, resize columns, admin
+Requires at least: 5.8
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Drag the column edges on the Posts, Pages, Media, Comments and Users lists to make each column as wide as you want.
+
+== Description ==
+
+WordPress shares the width of the admin list columns out evenly, so a short column like Categories can take as much room as the Title, and long titles wrap onto three lines. QOT Admin Column Widths lets you fix that with your mouse.
+
+* Hover over the column headers and a thin line shows at each column edge. Drag it left or right.
+* The column next to it gives or takes the space, so the table never spills off the screen.
+* Widths are saved for your user account, separately for each screen (Posts, Pages, each custom post type, Media, Comments, Users, categories and tags).
+* Double-click an edge to put that column back to normal, or use Reset column widths in Screen Options.
+* Phones and small screens keep the normal WordPress layout.
+* Works with extra columns added by other plugins, such as SEO scores or featured images.
+
+No settings page, no ads, nothing added to your site's front end.
+
+Made by [Quick Online Tips](https://www.quickonlinetips.com/), with more tips on [WordPress](https://www.quickonlinetips.com/archives/category/wordpress/).
+
+== Installation ==
+
+1. Install from Plugins > Add New, or upload the folder to /wp-content/plugins/.
+2. Activate it.
+3. Open Posts > All Posts and drag the edges of the column headers.
+
+== Frequently Asked Questions ==
+
+= Do other users see my widths? =
+
+No. Each user's widths are saved to their own account.
+
+= How do I undo everything? =
+
+Open Screen Options at the top of the list and click Reset column widths.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.

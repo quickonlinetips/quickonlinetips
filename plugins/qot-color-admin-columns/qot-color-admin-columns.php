@@ -85,8 +85,9 @@ function qot_cac_core_columns() {
 	$cols['comment']  = __( 'Comment (Comments)', 'qot-color-admin-columns' );
 	$cols['response'] = __( 'In response to (Comments)', 'qot-color-admin-columns' );
 	if ( qot_cac_links_enabled() ) {
-		$cols['name']    = __( 'Name (Links)', 'qot-color-admin-columns' );
+		// Web Address first, so a template never gives it the same colour as Categories next to it.
 		$cols['url']     = __( 'Web Address (Links)', 'qot-color-admin-columns' );
+		$cols['name']    = __( 'Name (Links)', 'qot-color-admin-columns' );
 		$cols['rel']     = __( 'Relationship (Links)', 'qot-color-admin-columns' );
 		$cols['visible'] = __( 'Visible (Links)', 'qot-color-admin-columns' );
 		$cols['rating']  = __( 'Rating (Links)', 'qot-color-admin-columns' );

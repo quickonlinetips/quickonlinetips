@@ -46,6 +46,7 @@ on:
           - qot-html-rotator
           - qot-all-archives
           - qot-all-images
+          - qot-resize-admin-columns
       version:
         description: "Version to send, for example 2.0"
         required: true

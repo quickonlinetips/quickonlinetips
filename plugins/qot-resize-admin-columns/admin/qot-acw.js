@@ -68,21 +68,21 @@
 	}
 
 	function fullName( th ) {
-		var c = th.cloneNode( true );
-		c.querySelectorAll( '.qot-acw-handle, .qot-acw-tip, .screen-reader-text, .sorting-indicators' ).forEach( function ( n ) {
-			n.remove();
+		// innerText skips hidden parts (like Rank Math's hidden Save/Cancel buttons);
+		// then take out our own label and WordPress's screen-reader and sort text.
+		var t = th.innerText || '';
+		th.querySelectorAll( '.qot-acw-handle, .qot-acw-tip, .screen-reader-text, .sorting-indicators' ).forEach( function ( n ) {
+			var x = ( n.innerText || '' ).trim();
+			if ( x ) {
+				t = t.replace( x, '' );
+			}
 		} );
-		return ( c.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+		return t.replace( /\s+/g, ' ' ).trim() || th.id;
 	}
 
 	function name( th ) {
-		// Visible heading only: skip our handle and WordPress's hidden screen-reader and sort-arrow text.
-		var c = th.cloneNode( true );
-		c.querySelectorAll( '.qot-acw-handle, .qot-acw-tip, .screen-reader-text, .sorting-indicators' ).forEach( function ( n ) {
-			n.remove();
-		} );
-		var t = ( c.textContent || '' ).replace( /\s+/g, ' ' ).trim();
-		return t.length > 18 ? t.slice( 0, 16 ) + '…' : t || th.id;
+		var t = fullName( th );
+		return t.length > 18 ? t.slice( 0, 16 ) + '…' : t;
 	}
 
 	// One-time tip so people know the column edges can be dragged.
@@ -280,8 +280,15 @@
 		addHandles();
 		showTip();
 	}
-	if ( cfg.needLabels ) {
-		save(); // sends the column names for the settings page
+	// Keep the column names on the settings page up to date.
+	if ( ! EQUAL && Object.keys( widths ).length ) {
+		var known = cfg.labels || {};
+		var stale = columns().some( function ( th ) {
+			return known[ th.id ] !== fullName( th );
+		} );
+		if ( stale ) {
+			save();
+		}
 	}
 
 	// Screen Options: showing/hiding a column changes which columns get handles.

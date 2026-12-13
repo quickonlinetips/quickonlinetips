@@ -388,7 +388,7 @@ function qot_cac_sample_rows() {
 			'categories' => is_array( $cats ) ? implode( ', ', array_slice( $cats, 0, 2 ) ) : '',
 			'tags'       => is_array( $tags ) && $tags ? implode( ', ', array_slice( $tags, 0, 3 ) ) : '—',
 			'comments'   => (string) get_comments_number( $p ),
-			'date'       => esc_html( 'publish' === $p->post_status ? __( 'Published', 'qot-color-admin-columns' ) : __( 'Last Modified', 'qot-color-admin-columns' ) ) . '<br>' . esc_html( get_the_date( '', $p ) ),
+			'date'       => esc_html( 'publish' === $p->post_status ? __( 'Published', 'qot-color-admin-columns' ) : ( 'future' === $p->post_status ? __( 'Scheduled', 'qot-color-admin-columns' ) : __( 'Last Modified', 'qot-color-admin-columns' ) ) ) . '<br>' . esc_html( get_the_date( '', $p ) ),
 		);
 	}
 	if ( ! $rows ) {

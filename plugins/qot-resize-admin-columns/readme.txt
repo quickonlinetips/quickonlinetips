@@ -51,4 +51,3 @@ Open Screen Options at the top of the list and click Reset column widths.
 * First release: drag the grip lines between column headings to resize admin list columns, with a guide line, live widths and Esc to cancel.
 * Settings page: grip style (one line, two lines, three lines or dots), same-width columns, and your current widths in percent with Make equal and Undo.
 * Lists open at your saved widths straight away; the checkbox column stays narrow.
-* Column settings button beside Screen Options.

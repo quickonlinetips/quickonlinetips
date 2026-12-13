@@ -151,8 +151,6 @@ add_action( 'admin_enqueue_scripts', function () {
 			'grip'    => $set['grip'],
 			'mode'    => $set['mode'],
 			// Column names already saved, so the script only sends them when they change.
-			'settings' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=qot-resize-admin-columns' ) : '',
-			'settingsText' => __( 'Column settings', 'qot-resize-admin-columns' ),
 			'labels'  => isset( $labels[ $screen->id ] ) ? (object) $labels[ $screen->id ] : new stdClass(),
 		)
 	);

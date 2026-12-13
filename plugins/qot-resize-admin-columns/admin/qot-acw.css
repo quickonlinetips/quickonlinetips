@@ -221,20 +221,3 @@ table.wp-list-table thead th {
 		animation: none;
 	}
 }
-
-/* "Column settings" button beside Screen Options (same float and gap as WordPress's own two). */
-#screen-meta-links .qot-acw-settings-link {
-	float: left;
-	margin: 0 0 0 6px;
-}
-
-/* It is a link, and WordPress gives button links a taller line: match the two buttons (32px tall). */
-#screen-meta-links .qot-acw-settings-link .show-settings {
-	line-height: 31px;
-	min-height: 0;
-}
-
-#screen-meta-links .qot-acw-settings-link .show-settings::after {
-	content: "\f111"; /* a gear in place of WordPress's arrow; size and position stay WordPress's own */
-	margin-left: 5px; /* a little space between the words and the gear */
-}

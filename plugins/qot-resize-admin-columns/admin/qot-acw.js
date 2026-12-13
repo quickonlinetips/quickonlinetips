@@ -277,19 +277,6 @@
 		document.addEventListener( 'keydown', key );
 	}
 
-	// "Column settings" button beside Screen Options and Help, for admins.
-	var links = document.getElementById( 'screen-meta-links' );
-	if ( cfg.settings && links ) {
-		var wrap = document.createElement( 'div' );
-		wrap.className = 'screen-meta-toggle qot-acw-settings-link';
-		var a = document.createElement( 'a' );
-		a.className = 'button show-settings';
-		a.href = cfg.settings;
-		a.textContent = cfg.settingsText;
-		wrap.appendChild( a );
-		links.insertBefore( wrap, links.firstChild ); // floats left like WordPress's own two, so it sits first
-	}
-
 	render();
 	if ( ! EQUAL ) {
 		addHandles();

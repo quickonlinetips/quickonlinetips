@@ -4,7 +4,7 @@ Tags: admin columns, posts list, admin colors, column colors, admin
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,5 +56,5 @@ Yes. [We can customize it for you](https://www.quickonlinetips.com/archives/hire
 
 == Changelog ==
 
-= 1.0.0 =
-* First version: a colour for each column of the Posts, Pages, Media Library (list view), Comments and Links lists, six colour templates and your own colours, two alternating shades, bold column names, four header bar styles (Plain, Column colours, One bar colour, Colour strip) and a live preview.
+= 0.1.0 =
+* Not released yet (becomes 1.0.0 on WordPress.org). First version: a colour for each column of the Posts, Pages, Media Library (list view), Comments and Links lists, six colour templates and your own colours, two alternating shades, bold column names, four header bar styles (Plain, Column colours, One bar colour, Colour strip) and a live preview.

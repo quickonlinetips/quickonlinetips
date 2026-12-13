@@ -1,0 +1,742 @@
+<?php
+/**
+ * Plugin Name:       QOT Color Admin Columns
+ * Plugin URI:        https://www.quickonlinetips.com/
+ * Description:       Give each column of the Posts and Pages admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
+ * Version:           1.0.0
+ * Requires at least: 5.8
+ * Requires PHP:      7.4
+ * Author:            Quick Online Tips
+ * Author URI:        https://www.quickonlinetips.com/
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       qot-color-admin-columns
+ *
+ * @package qot-color-admin-columns
+ */
+
+// Stop the file being opened directly in a browser.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'QOT_CAC_VERSION', '1.0.0' );
+define( 'QOT_CAC_OPTION', 'qot_cac' );
+define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
+
+require_once __DIR__ . '/includes/admin-common.php';
+
+/* ------------------------------------------------------------------ *
+ * Templates, columns and settings
+ * ------------------------------------------------------------------ */
+
+/**
+ * The ready-made colour templates. Each one is a list of colours given to
+ * the columns in order (Title first, then Author, Categories ...). An empty
+ * colour leaves that column plain.
+ *
+ * @return array<string, array{name:string, colors:string[]}>
+ */
+function qot_cac_templates() {
+	return array(
+		'pastel'    => array(
+			'name'   => __( 'Soft pastels', 'qot-color-admin-columns' ),
+			'colors' => array( '#e8f1fb', '#eaf7ec', '#fdf6e0', '#fbeaec', '#f1ebfb', '#e4f5f3', '#fff0e3', '#eef0f2' ),
+		),
+		'blues'     => array(
+			'name'   => __( 'Cool blues', 'qot-color-admin-columns' ),
+			'colors' => array( '#e3eefa', '#edf4fb', '#e6f2f8', '#eef3fb', '#e2f0f5', '#ecf1f9', '#e5eef8', '#f0f5fb' ),
+		),
+		'warm'      => array(
+			'name'   => __( 'Warm sunset', 'qot-color-admin-columns' ),
+			'colors' => array( '#fdf1e2', '#fdecea', '#fff6d9', '#fbe8ef', '#fdf0e6', '#fcebe3', '#fff4e0', '#f9ece9' ),
+		),
+		'mint'      => array(
+			'name'   => __( 'Mint and sage', 'qot-color-admin-columns' ),
+			'colors' => array( '#e6f5ec', '#eef7e6', '#e3f2ef', '#edf6ec', '#e7f3e9', '#f0f7ea', '#e3f1ec', '#eef5ee' ),
+		),
+		'greys'     => array(
+			'name'   => __( 'Quiet greys', 'qot-color-admin-columns' ),
+			'colors' => array( '#eef0f2', '#f6f7f7', '#eef0f2', '#f6f7f7', '#eef0f2', '#f6f7f7', '#eef0f2', '#f6f7f7' ),
+		),
+		'spotlight' => array(
+			'name'   => __( 'Title spotlight', 'qot-color-admin-columns' ),
+			'colors' => array( '#fff6d1', '', '', '', '', '', '', '' ),
+		),
+	);
+}
+
+/**
+ * WordPress's own list columns, in the order they appear.
+ *
+ * @return array<string, string> Column key => label.
+ */
+function qot_cac_core_columns() {
+	return array(
+		'title'      => __( 'Title', 'qot-color-admin-columns' ),
+		'author'     => __( 'Author', 'qot-color-admin-columns' ),
+		'categories' => __( 'Categories', 'qot-color-admin-columns' ),
+		'tags'       => __( 'Tags', 'qot-color-admin-columns' ),
+		'comments'   => __( 'Comments', 'qot-color-admin-columns' ),
+		'date'       => __( 'Date', 'qot-color-admin-columns' ),
+	);
+}
+
+/**
+ * Every column the plugin knows about: WordPress's own, then the ones other
+ * plugins added (noted the last time a list was opened).
+ *
+ * @return array<string, string> Column key => label.
+ */
+function qot_cac_columns() {
+	$cols = qot_cac_core_columns();
+	$seen = get_option( QOT_CAC_SEEN, array() );
+	if ( is_array( $seen ) ) {
+		foreach ( $seen as $key => $label ) {
+			if ( ! isset( $cols[ $key ] ) ) {
+				$cols[ $key ] = $label;
+			}
+		}
+	}
+	return $cols;
+}
+
+/**
+ * Colours a template gives to each known column.
+ *
+ * @param string $template Template key.
+ * @return array<string, string> Column key => colour ('' = plain).
+ */
+function qot_cac_template_colors( $template ) {
+	$templates = qot_cac_templates();
+	$list      = isset( $templates[ $template ] ) ? $templates[ $template ]['colors'] : $templates['pastel']['colors'];
+	$out       = array();
+	$i         = 0;
+	foreach ( array_keys( qot_cac_columns() ) as $key ) {
+		$out[ $key ] = $list[ $i % count( $list ) ];
+		++$i;
+	}
+	return $out;
+}
+
+/**
+ * Settings used until the owner saves.
+ *
+ * @return array
+ */
+function qot_cac_defaults() {
+	return array(
+		'template'   => 'pastel',
+		'colors'     => qot_cac_template_colors( 'pastel' ),
+		'alternate'  => true,
+		'shade'      => 5,
+		'header'     => true,
+		'post_types' => array( 'post', 'page' ),
+	);
+}
+
+/**
+ * Saved settings merged over the defaults.
+ *
+ * @return array
+ */
+function qot_cac_settings() {
+	$saved = get_option( QOT_CAC_OPTION, array() );
+	$s     = wp_parse_args( is_array( $saved ) ? $saved : array(), qot_cac_defaults() );
+	// Columns seen after the last save get their template colour.
+	if ( 'custom' !== $s['template'] ) {
+		$s['colors'] = wp_parse_args( (array) $s['colors'], qot_cac_template_colors( $s['template'] ) );
+	}
+	return $s;
+}
+
+/**
+ * Check every field before it is saved.
+ *
+ * @param mixed $in Posted values.
+ * @return array
+ */
+function qot_cac_sanitize( $in ) {
+	$in  = is_array( $in ) ? $in : array();
+	$out = qot_cac_defaults();
+
+	$template        = isset( $in['template'] ) ? sanitize_key( $in['template'] ) : 'pastel';
+	$out['template'] = ( 'custom' === $template || isset( qot_cac_templates()[ $template ] ) ) ? $template : 'pastel';
+
+	$out['colors'] = array();
+	$use           = isset( $in['use'] ) && is_array( $in['use'] ) ? $in['use'] : array();
+	$colors        = isset( $in['colors'] ) && is_array( $in['colors'] ) ? $in['colors'] : array();
+	foreach ( array_keys( qot_cac_columns() ) as $key ) {
+		$color                 = isset( $colors[ $key ] ) ? sanitize_hex_color( $colors[ $key ] ) : '';
+		$out['colors'][ $key ] = ( ! empty( $use[ $key ] ) && $color ) ? $color : '';
+	}
+
+	$out['alternate'] = ! empty( $in['alternate'] );
+	$out['header']    = ! empty( $in['header'] );
+	$out['shade']     = isset( $in['shade'] ) ? min( 20, max( 2, absint( $in['shade'] ) ) ) : 5;
+
+	$types             = array_keys( qot_cac_post_types() );
+	$picked            = isset( $in['post_types'] ) && is_array( $in['post_types'] ) ? array_map( 'sanitize_key', $in['post_types'] ) : array();
+	$out['post_types'] = array_values( array_intersect( $types, $picked ) );
+
+	return $out;
+}
+
+/**
+ * Post types with an admin list.
+ *
+ * @return array<string, string> Name => label.
+ */
+function qot_cac_post_types() {
+	$out = array();
+	foreach ( get_post_types( array( 'show_ui' => true ), 'objects' ) as $type ) {
+		if ( in_array( $type->name, array( 'attachment', 'wp_block', 'wp_navigation', 'wp_template', 'wp_template_part', 'wp_font_family', 'wp_font_face', 'wp_global_styles' ), true ) ) {
+			continue;
+		}
+		$out[ $type->name ] = $type->labels->name;
+	}
+	return $out;
+}
+
+/* ------------------------------------------------------------------ *
+ * Colour maths (the preview script does exactly the same)
+ * ------------------------------------------------------------------ */
+
+/**
+ * Make a colour darker by a percentage.
+ *
+ * @param string $hex     Colour like #aabbcc.
+ * @param int    $percent 0 to 100.
+ * @return string
+ */
+function qot_cac_darken( $hex, $percent ) {
+	$hex = ltrim( $hex, '#' );
+	if ( 3 === strlen( $hex ) ) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+	}
+	$out = '#';
+	for ( $i = 0; $i < 3; $i++ ) {
+		$c    = hexdec( substr( $hex, $i * 2, 2 ) );
+		$c    = (int) round( $c * ( 100 - $percent ) / 100 );
+		$out .= str_pad( dechex( $c ), 2, '0', STR_PAD_LEFT );
+	}
+	return $out;
+}
+
+/**
+ * Is a colour dark enough to need white text?
+ *
+ * @param string $hex Colour like #aabbcc.
+ * @return bool
+ */
+function qot_cac_is_dark( $hex ) {
+	$hex = ltrim( $hex, '#' );
+	if ( 3 === strlen( $hex ) ) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+	}
+	$r = hexdec( substr( $hex, 0, 2 ) );
+	$g = hexdec( substr( $hex, 2, 2 ) );
+	$b = hexdec( substr( $hex, 4, 2 ) );
+	return ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) < 140;
+}
+
+/**
+ * The CSS that colours the columns.
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function qot_cac_css( $s ) {
+	$css = '';
+	foreach ( (array) $s['colors'] as $key => $color ) {
+		if ( ! $color ) {
+			continue;
+		}
+		$key  = sanitize_html_class( $key );
+		$cell = '.wp-list-table>tbody>tr>.column-' . $key;
+		$odd  = $color;
+		$even = $s['alternate'] ? qot_cac_darken( $color, (int) $s['shade'] ) : $color;
+		$css .= '.wp-list-table>tbody>tr:nth-child(odd)>.column-' . $key . '{background-color:' . $odd . '}';
+		$css .= '.wp-list-table>tbody>tr:nth-child(even)>.column-' . $key . '{background-color:' . $even . '}';
+		if ( qot_cac_is_dark( $color ) ) {
+			$css .= $cell . ',' . $cell . ' a,' . $cell . ' .post-state{color:#fff}';
+		}
+		if ( $s['header'] ) {
+			$head = qot_cac_darken( $color, (int) $s['shade'] + 6 );
+			$sel  = '.wp-list-table>thead>tr>.column-' . $key . ',.wp-list-table>tfoot>tr>.column-' . $key;
+			$css .= $sel . '{background-color:' . $head . '}';
+			if ( qot_cac_is_dark( $head ) ) {
+				$css .= $sel . ',.wp-list-table>thead>tr>.column-' . $key . ' a,.wp-list-table>tfoot>tr>.column-' . $key . ' a{color:#fff}';
+			}
+		}
+	}
+	return $css;
+}
+
+/* ------------------------------------------------------------------ *
+ * The admin lists
+ * ------------------------------------------------------------------ */
+
+/**
+ * Colour the list on the post types the owner picked.
+ */
+function qot_cac_list_styles() {
+	$screen = get_current_screen();
+	if ( ! $screen || 'edit' !== $screen->base ) {
+		return;
+	}
+	$s = qot_cac_settings();
+	if ( ! in_array( $screen->post_type, (array) $s['post_types'], true ) ) {
+		return;
+	}
+	$css = qot_cac_css( $s );
+	if ( '' === $css ) {
+		return;
+	}
+	wp_register_style( 'qot-color-admin-columns', false, array(), QOT_CAC_VERSION );
+	wp_enqueue_style( 'qot-color-admin-columns' );
+	wp_add_inline_style( 'qot-color-admin-columns', $css );
+}
+add_action( 'admin_enqueue_scripts', 'qot_cac_list_styles' );
+
+/**
+ * Note the columns other plugins add (SEO scores, featured images ...),
+ * so they show up on the settings page too.
+ */
+function qot_cac_remember_columns() {
+	$screen = get_current_screen();
+	if ( ! $screen || 'edit' !== $screen->base || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$seen = get_option( QOT_CAC_SEEN, array() );
+	$seen = is_array( $seen ) ? $seen : array();
+	$new  = $seen;
+	$core = qot_cac_core_columns();
+	foreach ( (array) get_column_headers( $screen ) as $key => $label ) {
+		$key = sanitize_key( $key );
+		if ( 'cb' === $key || '' === $key || isset( $core[ $key ] ) ) {
+			continue;
+		}
+		$label = trim( wp_strip_all_tags( (string) $label ) );
+		if ( '' === $label ) {
+			$label = ucwords( str_replace( array( '-', '_' ), ' ', $key ) );
+		}
+		$new[ $key ] = $label;
+	}
+	if ( $new !== $seen ) {
+		update_option( QOT_CAC_SEEN, $new, false );
+	}
+}
+add_action( 'admin_footer-edit.php', 'qot_cac_remember_columns' );
+
+/* ------------------------------------------------------------------ *
+ * Settings page
+ * ------------------------------------------------------------------ */
+
+/**
+ * Register the one option that holds every setting.
+ */
+function qot_cac_register_setting() {
+	register_setting(
+		'qot_cac',
+		QOT_CAC_OPTION,
+		array(
+			'type'              => 'array',
+			'sanitize_callback' => 'qot_cac_sanitize',
+			'default'           => qot_cac_defaults(),
+		)
+	);
+}
+add_action( 'admin_init', 'qot_cac_register_setting' );
+
+/**
+ * Add the page under Settings, with its style and script on that page only.
+ */
+function qot_cac_add_page() {
+	$hook = add_options_page( __( 'QOT Color Admin Columns', 'qot-color-admin-columns' ), __( 'QOT Color Admin Columns', 'qot-color-admin-columns' ), 'manage_options', 'qot-color-admin-columns', 'qot_cac_render_page' );
+	add_action(
+		'admin_enqueue_scripts',
+		function ( $current ) use ( $hook ) {
+			if ( $current === $hook ) {
+				qot_cac_admin_assets();
+			}
+		}
+	);
+}
+add_action( 'admin_menu', 'qot_cac_add_page' );
+
+/**
+ * A few real posts for the preview, so it looks like the owner's own list.
+ *
+ * @return array
+ */
+function qot_cac_sample_rows() {
+	$rows  = array();
+	$posts = get_posts(
+		array(
+			'numberposts' => 6,
+			'post_status' => array( 'publish', 'draft', 'future' ),
+		)
+	);
+	foreach ( $posts as $p ) {
+		$cats   = wp_get_post_terms( $p->ID, 'category', array( 'fields' => 'names' ) );
+		$tags   = wp_get_post_terms( $p->ID, 'post_tag', array( 'fields' => 'names' ) );
+		$author = get_the_author_meta( 'display_name', $p->post_author );
+		$rows[] = array(
+			'title'      => get_the_title( $p ) ? get_the_title( $p ) : __( '(no title)', 'qot-color-admin-columns' ),
+			'author'     => $author,
+			'categories' => is_array( $cats ) ? implode( ', ', array_slice( $cats, 0, 2 ) ) : '',
+			'tags'       => is_array( $tags ) && $tags ? implode( ', ', array_slice( $tags, 0, 3 ) ) : '—',
+			'comments'   => (string) get_comments_number( $p ),
+			'date'       => esc_html( 'publish' === $p->post_status ? __( 'Published', 'qot-color-admin-columns' ) : __( 'Last Modified', 'qot-color-admin-columns' ) ) . '<br>' . esc_html( get_the_date( '', $p ) ),
+		);
+	}
+	if ( ! $rows ) {
+		$titles = array( __( 'How to brew a perfect cup of tea', 'qot-color-admin-columns' ), __( '10 quick keyboard shortcuts', 'qot-color-admin-columns' ), __( 'A weekend in the hills', 'qot-color-admin-columns' ), __( 'Fixing a slow laptop', 'qot-color-admin-columns' ), __( 'Best free photo editors', 'qot-color-admin-columns' ) );
+		foreach ( $titles as $i => $t ) {
+			$rows[] = array(
+				'title'      => $t,
+				'author'     => 'admin',
+				'categories' => __( 'Tips', 'qot-color-admin-columns' ),
+				'tags'       => '—',
+				'comments'   => (string) ( 3 * $i ),
+				'date'       => esc_html__( 'Published', 'qot-color-admin-columns' ) . '<br>' . esc_html( wp_date( get_option( 'date_format' ) ) ),
+			);
+		}
+	}
+	return $rows;
+}
+
+/**
+ * Style and live preview script for the settings page.
+ */
+function qot_cac_admin_assets() {
+	wp_register_style( 'qot-cac-admin', false, array(), QOT_CAC_VERSION );
+	wp_enqueue_style( 'qot-cac-admin' );
+	wp_add_inline_style(
+		'qot-cac-admin',
+		qot_cac_admin_base_css() .
+		// Template choices: a strip of colour swatches with the name under it.
+		'.qcc-tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0 12px}' .
+		'.qcc-tpl{position:relative;display:block;border:1px solid #dcdcde;border-radius:6px;padding:8px;cursor:pointer;background:#fff}' .
+		'.qcc-tpl:hover{border-color:#2271b1}.qcc-tpl input{position:absolute;opacity:0}' .
+		'.qcc-tpl:focus-within{outline:2px solid #2271b1;outline-offset:1px}.qcc-tpl.is-on{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}' .
+		'.qcc-sw{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid #dcdcde}.qcc-sw i{flex:1}' .
+		'.qcc-tpl b{display:block;margin-top:6px;font-weight:600}' .
+		// Column rows.
+		'.qcc-cols td{vertical-align:middle}.qcc-cols input[type=color]{width:44px;height:28px;padding:0 2px;vertical-align:middle;cursor:pointer}' .
+		'.qcc-cols .qcc-reset{margin-left:8px}.qcc-cols .qcc-reset:disabled{color:#a7aaad;cursor:default;text-decoration:none}' .
+		'.qcc-card>.description:last-child{margin-bottom:14px}.qcc-cols label.qcc-use{margin-right:10px}.qcc-key{color:#646970;font-size:12px}' .
+		// The preview: a mock Posts list.
+		'#qcc-demo{zoom:1}#qcc-demo table{width:800px;border-collapse:collapse;font:13px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid #c3c4c7}' .
+		'#qcc-demo th,#qcc-demo td{text-align:left;padding:8px 10px;border-bottom:1px solid #f0f0f1;vertical-align:top}' .
+		'#qcc-demo thead th{font-weight:400;border-bottom:1px solid #c3c4c7}#qcc-demo tbody tr:nth-child(odd){background:#f6f7f7}' .
+		'#qcc-demo .t{color:#2271b1;font-weight:600}#qcc-demo .l{color:#2271b1}#qcc-demo .cb{width:18px}#qcc-demo .cb i{display:block;width:14px;height:14px;border:1px solid #8c8f94;border-radius:3px;background:#fff}' .
+		'#qcc-demo td.dark,#qcc-demo td.dark .t,#qcc-demo td.dark .l,#qcc-demo th.dark{color:#fff}' .
+		'#qcc-off{display:none;margin:20px 0 0;color:#e6f7f5}'
+	);
+	$s = qot_cac_settings();
+	wp_register_script( 'qot-cac-admin', false, array(), QOT_CAC_VERSION, true );
+	wp_enqueue_script( 'qot-cac-admin' );
+	wp_add_inline_script(
+		'qot-cac-admin',
+		'window.qccData=' . wp_json_encode(
+			array(
+				'templates' => qot_cac_templates(),
+				'columns'   => qot_cac_columns(),
+				'defaults'  => qot_cac_defaults()['colors'],
+				'rows'      => qot_cac_sample_rows(),
+			)
+		) . ';' . qot_cac_admin_script()
+	);
+}
+
+/**
+ * Builds the preview from the form, with the same colour maths as the PHP.
+ *
+ * @return string
+ */
+function qot_cac_admin_script() {
+	return <<<'JS'
+( function () {
+	var form = document.getElementById( 'qcc-form' );
+	var demo = document.getElementById( 'qcc-demo' );
+	var screen = document.getElementById( 'qcc-screen' );
+	var data = window.qccData;
+	if ( ! form || ! demo ) {
+		return;
+	}
+	var keys = Object.keys( data.columns );
+	function el( sel ) {
+		return form.querySelector( sel );
+	}
+	function esc( t ) {
+		return String( t ).replace( /[&<>"']/g, function ( c ) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ c ];
+		} );
+	}
+	function darken( hex, p ) {
+		hex = hex.replace( '#', '' );
+		if ( 3 === hex.length ) {
+			hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+		}
+		var out = '#';
+		for ( var i = 0; i < 3; i++ ) {
+			var c = Math.round( parseInt( hex.substr( i * 2, 2 ), 16 ) * ( 100 - p ) / 100 );
+			out += ( c < 16 ? '0' : '' ) + c.toString( 16 );
+		}
+		return out;
+	}
+	function isDark( hex ) {
+		hex = hex.replace( '#', '' );
+		var r = parseInt( hex.substr( 0, 2 ), 16 ), g = parseInt( hex.substr( 2, 2 ), 16 ), b = parseInt( hex.substr( 4, 2 ), 16 );
+		return ( 0.299 * r + 0.587 * g + 0.114 * b ) < 140;
+	}
+	function colorOf( key ) {
+		var use = el( '[name="qot_cac[use][' + key + ']"]' );
+		var pick = el( '[name="qot_cac[colors][' + key + ']"]' );
+		return use && use.checked && pick ? pick.value : '';
+	}
+	// Reset links: greyed out while the colour already is the default.
+	function syncResets() {
+		keys.forEach( function ( key ) {
+			var btn = form.querySelector( '.qcc-reset[data-key="' + key + '"]' );
+			if ( ! btn ) {
+				return;
+			}
+			var def = data.defaults[ key ] || '';
+			btn.disabled = colorOf( key ).toLowerCase() === def.toLowerCase();
+		} );
+		form.querySelectorAll( '.qcc-tpl' ).forEach( function ( l ) {
+			l.classList.toggle( 'is-on', l.querySelector( 'input' ).checked );
+		} );
+	}
+	function setColor( key, color ) {
+		var use = el( '[name="qot_cac[use][' + key + ']"]' );
+		var pick = el( '[name="qot_cac[colors][' + key + ']"]' );
+		if ( color ) {
+			pick.value = color;
+		}
+		use.checked = !! color;
+	}
+	function draw() {
+		var alt = el( '[name="qot_cac[alternate]"]' ).checked;
+		var shade = parseInt( el( '[name="qot_cac[shade]"]' ).value, 10 ) || 5;
+		var head = el( '[name="qot_cac[header]"]' ).checked;
+		var shown = keys.slice( 0, 7 );
+		var h = '<table><thead><tr><th class="cb"><i></i></th>';
+		shown.forEach( function ( key ) {
+			var c = colorOf( key ), style = '', cls = '';
+			if ( c && head ) {
+				var hc = darken( c, shade + 6 );
+				style = ' style="background:' + hc + '"';
+				cls = isDark( hc ) ? ' class="dark"' : '';
+			}
+			h += '<th' + cls + style + '><span class="l">' + esc( data.columns[ key ] ) + '</span></th>';
+		} );
+		h += '</tr></thead><tbody>';
+		data.rows.forEach( function ( row, i ) {
+			h += '<tr><td class="cb"><i></i></td>';
+			shown.forEach( function ( key ) {
+				var c = colorOf( key ), style = '', cls = '';
+				if ( c ) {
+					var bg = ( alt && i % 2 ) ? darken( c, shade ) : c;
+					style = ' style="background:' + bg + '"';
+					cls = isDark( c ) ? ' class="dark"' : '';
+				}
+				var v = undefined !== row[ key ] ? row[ key ] : '—';
+				var inner = 'title' === key ? '<span class="t">' + esc( v ) + '</span>' :
+					( 'date' === key ? v : ( 'author' === key || 'categories' === key || 'tags' === key ? '<span class="l">' + esc( v ) + '</span>' : esc( v ) ) );
+				h += '<td' + cls + style + '>' + inner + '</td>';
+			} );
+			h += '</tr>';
+		} );
+		h += '</tbody></table>';
+		demo.innerHTML = h;
+		var anyType = form.querySelectorAll( '[name="qot_cac[post_types][]"]:checked' ).length > 0;
+		document.getElementById( 'qcc-off' ).style.display = anyType ? 'none' : 'block';
+		syncResets();
+		fit();
+	}
+	// Lay the mock list out at 800px and shrink it to fit the window.
+	function fit() {
+		var w = screen.clientWidth - 28;
+		demo.style.zoom = w < 802 ? ( w / 802 ).toFixed( 3 ) : 1;
+	}
+	form.addEventListener( 'input', function ( e ) {
+		var t = e.target;
+		// Picking a colour switches that column on and the template to "My own colours".
+		if ( t.matches( 'input[type=color]' ) ) {
+			el( '[name="qot_cac[use][' + t.dataset.key + ']"]' ).checked = true;
+		}
+		if ( t.matches( 'input[type=color], .qcc-use input' ) ) {
+			el( '#qcc-tpl-custom' ).checked = true;
+		}
+		draw();
+	} );
+	form.addEventListener( 'change', function ( e ) {
+		var t = e.target;
+		if ( t.matches( '.qcc-tpl input' ) && 'custom' !== t.value ) {
+			var list = data.templates[ t.value ].colors;
+			keys.forEach( function ( key, i ) {
+				setColor( key, list[ i % list.length ] );
+			} );
+		}
+		if ( t.matches( '.qcc-use input' ) ) {
+			el( '#qcc-tpl-custom' ).checked = true;
+		}
+		draw();
+	} );
+	form.addEventListener( 'click', function ( e ) {
+		var btn = e.target.closest( '.qcc-reset' );
+		if ( ! btn ) {
+			return;
+		}
+		e.preventDefault();
+		setColor( btn.dataset.key, data.defaults[ btn.dataset.key ] || '' );
+		el( '#qcc-tpl-custom' ).checked = true;
+		draw();
+	} );
+	window.addEventListener( 'resize', fit );
+	draw();
+}() );
+JS;
+}
+
+/**
+ * The settings page.
+ */
+function qot_cac_render_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$s         = qot_cac_settings();
+	$templates = qot_cac_templates();
+	$defaults  = qot_cac_defaults()['colors'];
+	$name      = QOT_CAC_OPTION;
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'QOT Color Admin Columns', 'qot-color-admin-columns' ); ?></h1>
+		<p><?php esc_html_e( 'Give each column of your Posts and Pages lists its own soft colour, so titles, categories and dates are easy to tell apart at a glance. The preview updates as you go.', 'qot-color-admin-columns' ); ?></p>
+		<div class="qcc-wrap">
+			<form method="post" action="options.php" id="qcc-form">
+				<?php settings_fields( 'qot_cac' ); ?>
+
+				<div class="qcc-card qcc-c1">
+					<h2><?php esc_html_e( 'Colour template', 'qot-color-admin-columns' ); ?></h2>
+					<div class="qcc-tpls">
+						<?php foreach ( $templates as $key => $tpl ) : ?>
+							<label class="qcc-tpl">
+								<input type="radio" name="<?php echo esc_attr( $name ); ?>[template]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['template'], $key ); ?>>
+								<span class="qcc-sw">
+									<?php foreach ( array_slice( $tpl['colors'], 0, 6 ) as $c ) : ?>
+										<i style="background:<?php echo esc_attr( $c ? $c : '#fff' ); ?>"></i>
+									<?php endforeach; ?>
+								</span>
+								<b><?php echo esc_html( $tpl['name'] ); ?></b>
+							</label>
+						<?php endforeach; ?>
+						<label class="qcc-tpl">
+							<input type="radio" id="qcc-tpl-custom" name="<?php echo esc_attr( $name ); ?>[template]" value="custom" <?php checked( $s['template'], 'custom' ); ?>>
+							<span class="qcc-sw"><i style="background:linear-gradient(90deg,#fbeaec,#fdf6e0,#eaf7ec,#e8f1fb,#f1ebfb)"></i></span>
+							<b><?php esc_html_e( 'My own colours', 'qot-color-admin-columns' ); ?></b>
+						</label>
+					</div>
+					<p class="description"><?php esc_html_e( 'Click a template to fill in every column at once, then change any colour below. Changing a colour switches to "My own colours".', 'qot-color-admin-columns' ); ?></p>
+				</div>
+
+				<div class="qcc-card qcc-c2">
+					<h2><?php esc_html_e( 'Column colours', 'qot-color-admin-columns' ); ?></h2>
+					<table class="form-table qcc-cols" role="presentation">
+						<?php foreach ( qot_cac_columns() as $key => $label ) : ?>
+							<?php
+							$color = isset( $s['colors'][ $key ] ) ? $s['colors'][ $key ] : '';
+							$def   = isset( $defaults[ $key ] ) && $defaults[ $key ] ? $defaults[ $key ] : '#e8f1fb';
+							?>
+							<tr>
+								<th scope="row"><?php echo esc_html( $label ); ?><?php if ( ! isset( qot_cac_core_columns()[ $key ] ) ) : ?><br><span class="qcc-key"><?php esc_html_e( 'added by a plugin', 'qot-color-admin-columns' ); ?></span><?php endif; ?></th>
+								<td>
+									<label class="qcc-use"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[use][<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( '' !== $color ); ?>> <?php esc_html_e( 'Colour', 'qot-color-admin-columns' ); ?></label>
+									<input type="color" data-key="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>[colors][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $color ? $color : $def ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: column name */ __( '%s colour', 'qot-color-admin-columns' ), $label ) ); ?>">
+									<button type="button" class="button-link qcc-reset" data-key="<?php echo esc_attr( $key ); ?>"><?php esc_html_e( 'Reset', 'qot-color-admin-columns' ); ?></button>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</table>
+					<p class="description"><?php esc_html_e( 'Light colours work best, so the text stays easy to read. A dark colour gets white text by itself. Columns other plugins add appear here after you open the Posts list once.', 'qot-color-admin-columns' ); ?></p>
+				</div>
+
+				<div class="qcc-card qcc-c3">
+					<h2><?php esc_html_e( 'Row shading', 'qot-color-admin-columns' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Two shades', 'qot-color-admin-columns' ); ?></th>
+							<td>
+								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[alternate]" value="1" <?php checked( $s['alternate'] ); ?>> <?php esc_html_e( 'Use a slightly darker shade on every other row', 'qot-color-admin-columns' ); ?></label>
+								<p class="description"><?php esc_html_e( 'Makes it easy to follow one post across a wide list.', 'qot-color-admin-columns' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="qcc-shade"><?php esc_html_e( 'Difference', 'qot-color-admin-columns' ); ?></label></th>
+							<td>
+								<input type="number" id="qcc-shade" class="small-text" min="2" max="20" name="<?php echo esc_attr( $name ); ?>[shade]" value="<?php echo esc_attr( $s['shade'] ); ?>"> %
+								<p class="description"><?php esc_html_e( 'How much darker the second shade is. 4 to 8 is subtle; 15 and up is bold.', 'qot-color-admin-columns' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Column headings', 'qot-color-admin-columns' ); ?></th>
+							<td>
+								<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[header]" value="1" <?php checked( $s['header'] ); ?>> <?php esc_html_e( 'Colour the headings too, a little darker', 'qot-color-admin-columns' ); ?></label>
+							</td>
+						</tr>
+					</table>
+				</div>
+
+				<div class="qcc-card qcc-c4">
+					<h2><?php esc_html_e( 'Where it appears', 'qot-color-admin-columns' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Lists', 'qot-color-admin-columns' ); ?></th>
+							<td>
+								<?php foreach ( qot_cac_post_types() as $type => $label ) : ?>
+									<label style="display:inline-block;margin:0 16px 6px 0"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[post_types][]" value="<?php echo esc_attr( $type ); ?>" <?php checked( in_array( $type, (array) $s['post_types'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
+								<?php endforeach; ?>
+								<p class="description"><?php esc_html_e( 'Untick them all to turn the colours off without losing your choices.', 'qot-color-admin-columns' ); ?></p>
+							</td>
+						</tr>
+					</table>
+				</div>
+
+				<?php submit_button(); ?>
+				<?php qot_cac_help_box(); ?>
+			</form>
+
+			<div class="qcc-side qcc-card qcc-preview">
+				<h2><?php esc_html_e( 'Preview', 'qot-color-admin-columns' ); ?> <span class="qcc-live"><?php esc_html_e( 'Live', 'qot-color-admin-columns' ); ?></span></h2>
+				<div class="qcc-screen" id="qcc-screen"><div id="qcc-demo"></div></div>
+				<p id="qcc-off"><?php esc_html_e( 'No list is ticked under "Where it appears", so the colours are off for now.', 'qot-color-admin-columns' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Your latest posts as they will look in the Posts list (first seven columns).', 'qot-color-admin-columns' ); ?></p>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Settings and Support links on the Plugins screen.
+ */
+add_filter(
+	'plugin_action_links_' . plugin_basename( __FILE__ ),
+	function ( $links ) {
+		return qot_cac_plugin_links( admin_url( 'options-general.php?page=qot-color-admin-columns' ), $links );
+	}
+);
+
+/**
+ * Remove the plugin's settings when it is deleted.
+ */
+function qot_cac_uninstall() {
+	delete_option( QOT_CAC_OPTION );
+	delete_option( QOT_CAC_SEEN );
+}
+register_uninstall_hook( __FILE__, 'qot_cac_uninstall' );

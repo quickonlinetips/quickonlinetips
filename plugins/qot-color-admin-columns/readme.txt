@@ -4,7 +4,7 @@ Tags: admin columns, posts list, admin colors, column colors, admin
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,26 +56,5 @@ Yes. [We can customize it for you](https://www.quickonlinetips.com/archives/hire
 
 == Changelog ==
 
-= 1.4.0 =
-* Works on the Media Library (list view), Comments and Links lists as well as Posts and Pages.
-* Hidden lists other plugins register (such as Rank Math's Schemas) are no longer offered.
-
-= 1.3.0 =
-* Header bar choice: Plain, Column colours, One bar colour (with its own picker) or Colour strip.
-
-= 1.2.1 =
-* Back to the subtler row shades of 1.1.
-* Coloured headings (off by default) use the column's own light colour with dark text.
-
-= 1.2.0 =
-* Deeper shades keep the column's own colour instead of turning grey.
-* Coloured headings use dark text, easier to read than link blue.
-
-= 1.1.1 =
-* Fix: the first save no longer clears the column colours.
-
-= 1.1.0 =
-* Column names in the heading row are bold (can be switched off).
-
 = 1.0.0 =
-* First version: column colours, six templates, two alternating shades, coloured headings, live preview.
+* First version: a colour for each column of the Posts, Pages, Media Library (list view), Comments and Links lists, six colour templates and your own colours, two alternating shades, bold column names, four header bar styles (Plain, Column colours, One bar colour, Colour strip) and a live preview.

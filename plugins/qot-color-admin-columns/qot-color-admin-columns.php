@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Give each column of the Posts, Pages, Media, Comments and Links admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
- * Version:           1.4.0
+ * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_CAC_VERSION', '1.4.0' );
+define( 'QOT_CAC_VERSION', '1.0.0' );
 define( 'QOT_CAC_OPTION', 'qot_cac' );
 define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
 

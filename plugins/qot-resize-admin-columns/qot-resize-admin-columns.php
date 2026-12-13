@@ -133,8 +133,9 @@ add_action( 'admin_enqueue_scripts', function () {
 	}
 	$url = plugin_dir_url( __FILE__ );
 	$set = qot_resize_admin_columns_settings();
-	wp_enqueue_style( 'qot-acw', $url . 'admin/qot-acw.css', array(), QOT_ACW_VERSION );
-	wp_enqueue_script( 'qot-acw', $url . 'admin/qot-acw.js', array(), QOT_ACW_VERSION, true );
+	// Version the files by their saved time, so browsers pick up every fix without a version bump.
+	wp_enqueue_style( 'qot-acw', $url . 'admin/qot-acw.css', array(), (string) filemtime( __DIR__ . '/admin/qot-acw.css' ) );
+	wp_enqueue_script( 'qot-acw', $url . 'admin/qot-acw.js', array(), (string) filemtime( __DIR__ . '/admin/qot-acw.js' ), true );
 
 	$all    = qot_acw_get_all();
 	$labels = qot_acw_get_labels();
@@ -349,6 +350,7 @@ function qot_resize_admin_columns_page_css() {
 		// The current widths, one block per list screen.
 		'.qrac-screen-block{margin:12px 0 16px}.qrac-screen-block h3{margin:0 0 6px;font-size:14px;display:flex;gap:8px;align-items:center}' .
 		'.qrac-screen-block h3 .button-link{font-size:12px;font-weight:400}' .
+		'.qrac-screen-block h3 .button-link:disabled{color:#a7aaad;cursor:default;text-decoration:none}' .
 		'.qrac-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 16px}' .
 		'.qrac-cols label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}' .
 		'.qrac-cols input{width:80px}.qrac-cols label>span:last-child{white-space:nowrap}' .
@@ -440,6 +442,7 @@ function qot_resize_admin_columns_page() {
 							<div class="qrac-screen-block" data-screen="<?php echo esc_attr( $screen ); ?>">
 								<h3><?php echo esc_html( qot_acw_screen_name( $screen ) ); ?>
 									<button type="button" class="button-link qrac-make-equal"><?php esc_html_e( 'Make equal', 'qot-resize-admin-columns' ); ?></button>
+									<button type="button" class="button-link qrac-undo" disabled><?php esc_html_e( 'Undo', 'qot-resize-admin-columns' ); ?></button>
 								</h3>
 								<div class="qrac-cols">
 									<?php foreach ( $cols as $col => $pct ) :
@@ -597,6 +600,32 @@ function qot_resize_admin_columns_page() {
 		mock.addEventListener( 'click', function ( e ) {
 			e.preventDefault();
 		} );
+		// Undo: back to the numbers the page opened with (nothing is saved until Save Changes).
+		form.querySelectorAll( '.qrac-screen-block' ).forEach( function ( blk ) {
+			var inputs = blk.querySelectorAll( 'input[type=number]' );
+			var start = Array.prototype.map.call( inputs, function ( i ) {
+				return i.value;
+			} );
+			var undo = blk.querySelector( '.qrac-undo' );
+			function changed() {
+				return Array.prototype.some.call( inputs, function ( i, k ) {
+					return i.value !== start[ k ];
+				} );
+			}
+			blk.addEventListener( 'input', function () {
+				undo.disabled = ! changed();
+			} );
+			blk.addEventListener( 'qrac-changed', function () {
+				undo.disabled = ! changed();
+			} );
+			undo.addEventListener( 'click', function () {
+				inputs.forEach( function ( i, k ) {
+					i.value = start[ k ];
+				} );
+				undo.disabled = true;
+				preview();
+			} );
+		} );
 		form.querySelectorAll( '.qrac-make-equal' ).forEach( function ( b ) {
 			b.addEventListener( 'click', function () {
 				var inputs = b.closest( '.qrac-screen-block' ).querySelectorAll( 'input[type=number]' );
@@ -604,6 +633,7 @@ function qot_resize_admin_columns_page() {
 				inputs.forEach( function ( i ) {
 					i.value = each;
 				} );
+				b.closest( '.qrac-screen-block' ).dispatchEvent( new Event( 'qrac-changed' ) );
 				preview();
 			} );
 		} );

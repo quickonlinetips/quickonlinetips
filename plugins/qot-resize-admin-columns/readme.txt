@@ -48,33 +48,7 @@ Open Screen Options at the top of the list and click Reset column widths.
 == Changelog ==
 
 = 1.4.3 =
-* Column settings button sits in the same row as Screen Options.
-
-= 1.4.0 =
-* Lists open at your saved widths straight away: no jump when you change page.
-* "Column settings" button beside Screen Options.
-
-= 1.3.2 =
-* Settings page shows proper column names (hidden buttons in a heading are left out) and wider number boxes.
-
-= 1.3.0 =
-* Settings page: grip style, same-width columns, and your current widths in percent that you can type in.
-* The checkbox column stays narrow; the last column takes the space that is left.
-
-= 1.2.2 =
-* Drag label shows the plain column name (no hidden "Sort ascending" text).
-
-= 1.2.1 =
-* Script and styles moved to an admin folder so every install route copies them.
-
-= 1.2.0 =
-* Blue guide line down the whole table while dragging.
-* Esc cancels a drag.
-
-= 1.1.0 =
-* Grip lines always visible between column headings.
-* "Drag to resize" label on hover and live widths while dragging.
-* One-time tip the first time you open a list.
-
-= 1.0.0 =
-* First release.
+* First release: drag the grip lines between column headings to resize admin list columns, with a guide line, live widths and Esc to cancel.
+* Settings page: grip style (one line, two lines, three lines or dots), same-width columns, and your current widths in percent with Make equal and Undo.
+* Lists open at your saved widths straight away; the checkbox column stays narrow.
+* Column settings button beside Screen Options.

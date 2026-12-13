@@ -61,7 +61,7 @@ function qot_acw_is_list_screen( $screen ) {
 	if ( ! $screen ) {
 		return false;
 	}
-	return in_array( $screen->base, array( 'edit', 'upload', 'edit-comments', 'users', 'edit-tags', 'plugins' ), true );
+	return in_array( $screen->base, array( 'edit', 'upload', 'edit-comments', 'users', 'edit-tags', 'plugins', 'link-manager' ), true );
 }
 
 /**
@@ -89,6 +89,7 @@ function qot_acw_screen_name( $id ) {
 		'edit-comments' => __( 'Comments', 'qot-resize-admin-columns' ),
 		'users'         => __( 'Users', 'qot-resize-admin-columns' ),
 		'plugins'       => __( 'Plugins', 'qot-resize-admin-columns' ),
+		'link-manager'  => __( 'Links', 'qot-resize-admin-columns' ),
 	);
 	if ( isset( $fixed[ $id ] ) ) {
 		return $fixed[ $id ];

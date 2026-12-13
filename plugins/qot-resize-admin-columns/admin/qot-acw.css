@@ -231,8 +231,9 @@ table.wp-list-table thead th {
 #screen-meta-links .qot-acw-settings-link .show-settings::after {
 	content: "\f111";
 	font: normal 16px/1 dashicons;
-	position: relative;
-	top: 3px;
-	margin-left: 4px;
+	position: static;
+	display: inline-block;
+	vertical-align: -3px;
+	margin: 0 0 0 4px;
 	color: #787c82;
 }

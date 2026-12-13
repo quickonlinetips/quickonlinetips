@@ -4,11 +4,11 @@ Tags: admin columns, posts list, admin colors, column colors, admin
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Give each column of your Posts and Pages lists its own soft colour, with two alternating shades, from ready-made templates or your own picks.
+Give each column of your Posts, Pages, Media, Comments and Links lists its own soft colour, with two alternating shades, from ready-made templates or your own picks.
 
 == Description ==
 
@@ -22,7 +22,7 @@ A long Posts list is a wall of white: titles, authors, categories, tags and date
 * **Two shades per column.** Every other row is a little darker; you choose how much.
 * **Four header bar styles:** Plain (the default), Column colours, One bar colour, or a thin Colour strip under each name. Column names are bold, which can be switched off.
 * **Dark colours just work:** they get white text by themselves.
-* **Choose the lists:** Posts, Pages and any custom post type.
+* **Choose the lists:** Posts, Pages, Media Library (list view), Comments and Links (when the Links manager is on).
 * **Live preview** of your own latest posts on the settings page.
 * Light: a few lines of CSS on the list screens only. Nothing loads on your site's front end.
 
@@ -55,6 +55,10 @@ Untick every list under "Where it appears" and save. Your colours are kept.
 Yes. [We can customize it for you](https://www.quickonlinetips.com/archives/hire-us/).
 
 == Changelog ==
+
+= 1.4.0 =
+* Works on the Media Library (list view), Comments and Links lists as well as Posts and Pages.
+* Hidden lists other plugins register (such as Rank Math's Schemas) are no longer offered.
 
 = 1.3.0 =
 * Header bar choice: Plain, Column colours, One bar colour (with its own picker) or Colour strip.

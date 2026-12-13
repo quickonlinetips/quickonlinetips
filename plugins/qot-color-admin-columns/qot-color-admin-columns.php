@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
- * Description:       Give each column of the Posts and Pages admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
- * Version:           1.3.0
+ * Description:       Give each column of the Posts, Pages, Media, Comments and Links admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
+ * Version:           1.4.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_CAC_VERSION', '1.3.0' );
+define( 'QOT_CAC_VERSION', '1.4.0' );
 define( 'QOT_CAC_OPTION', 'qot_cac' );
 define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
 
@@ -72,7 +72,7 @@ function qot_cac_templates() {
  * @return array<string, string> Column key => label.
  */
 function qot_cac_core_columns() {
-	return array(
+	$cols = array(
 		'title'      => __( 'Title', 'qot-color-admin-columns' ),
 		'author'     => __( 'Author', 'qot-color-admin-columns' ),
 		'categories' => __( 'Categories', 'qot-color-admin-columns' ),
@@ -80,6 +80,27 @@ function qot_cac_core_columns() {
 		'comments'   => __( 'Comments', 'qot-color-admin-columns' ),
 		'date'       => __( 'Date', 'qot-color-admin-columns' ),
 	);
+	// Columns only the other lists have.
+	$cols['parent']   = __( 'Uploaded to (Media)', 'qot-color-admin-columns' );
+	$cols['comment']  = __( 'Comment (Comments)', 'qot-color-admin-columns' );
+	$cols['response'] = __( 'In response to (Comments)', 'qot-color-admin-columns' );
+	if ( qot_cac_links_enabled() ) {
+		$cols['name']    = __( 'Name (Links)', 'qot-color-admin-columns' );
+		$cols['url']     = __( 'Web Address (Links)', 'qot-color-admin-columns' );
+		$cols['rel']     = __( 'Relationship (Links)', 'qot-color-admin-columns' );
+		$cols['visible'] = __( 'Visible (Links)', 'qot-color-admin-columns' );
+		$cols['rating']  = __( 'Rating (Links)', 'qot-color-admin-columns' );
+	}
+	return $cols;
+}
+
+/**
+ * Is the old Links manager switched on (Links in the admin menu)?
+ *
+ * @return bool
+ */
+function qot_cac_links_enabled() {
+	return (bool) get_option( 'link_manager_enabled' );
 }
 
 /**
@@ -147,7 +168,7 @@ function qot_cac_defaults() {
 		'header'     => 'plain',
 		'band'       => '#eef0f2',
 		'bold'       => true,
-		'post_types' => array( 'post', 'page' ),
+		'screens'    => array_keys( qot_cac_screens() ),
 	);
 }
 
@@ -207,27 +228,49 @@ function qot_cac_sanitize( $in ) {
 	$out['bold']      = ! empty( $in['bold'] );
 	$out['shade']     = isset( $in['shade'] ) ? min( 20, max( 2, absint( $in['shade'] ) ) ) : 5;
 
-	$types             = array_keys( qot_cac_post_types() );
-	$picked            = isset( $in['post_types'] ) && is_array( $in['post_types'] ) ? array_map( 'sanitize_key', $in['post_types'] ) : array();
-	$out['post_types'] = array_values( array_intersect( $types, $picked ) );
+	$picked         = isset( $in['screens'] ) && is_array( $in['screens'] ) ? array_map( 'sanitize_key', $in['screens'] ) : array();
+	$out['screens'] = array_values( array_intersect( array_keys( qot_cac_screens() ), $picked ) );
 
 	return $out;
 }
 
 /**
- * Post types with an admin list.
+ * The admin lists the colours can appear on.
  *
- * @return array<string, string> Name => label.
+ * @return array<string, string> Key => label.
  */
-function qot_cac_post_types() {
-	$out = array();
-	foreach ( get_post_types( array( 'show_ui' => true ), 'objects' ) as $type ) {
-		if ( in_array( $type->name, array( 'attachment', 'wp_block', 'wp_navigation', 'wp_template', 'wp_template_part', 'wp_font_family', 'wp_font_face', 'wp_global_styles' ), true ) ) {
-			continue;
-		}
-		$out[ $type->name ] = $type->labels->name;
+function qot_cac_screens() {
+	$out = array(
+		'post'     => __( 'Posts', 'qot-color-admin-columns' ),
+		'page'     => __( 'Pages', 'qot-color-admin-columns' ),
+		'media'    => __( 'Media Library (list view)', 'qot-color-admin-columns' ),
+		'comments' => __( 'Comments', 'qot-color-admin-columns' ),
+	);
+	if ( qot_cac_links_enabled() ) {
+		$out['links'] = __( 'Links', 'qot-color-admin-columns' );
 	}
 	return $out;
+}
+
+/**
+ * Which of those lists an admin screen is, if any.
+ *
+ * @param WP_Screen|null $screen Current screen.
+ * @return string Key from qot_cac_screens(), or ''.
+ */
+function qot_cac_screen_key( $screen ) {
+	if ( ! $screen ) {
+		return '';
+	}
+	if ( 'edit' === $screen->base && in_array( $screen->post_type, array( 'post', 'page' ), true ) ) {
+		return $screen->post_type;
+	}
+	$map = array(
+		'upload'        => 'media',
+		'edit-comments' => 'comments',
+		'link-manager'  => 'links',
+	);
+	return isset( $map[ $screen->base ] ) ? $map[ $screen->base ] : '';
 }
 
 /* ------------------------------------------------------------------ *
@@ -380,15 +423,15 @@ function qot_cac_css( $s ) {
  * ------------------------------------------------------------------ */
 
 /**
- * Colour the list on the post types the owner picked.
+ * Colour the lists the owner picked.
  */
 function qot_cac_list_styles() {
-	$screen = get_current_screen();
-	if ( ! $screen || 'edit' !== $screen->base ) {
+	$key = qot_cac_screen_key( get_current_screen() );
+	if ( '' === $key ) {
 		return;
 	}
 	$s = qot_cac_settings();
-	if ( ! in_array( $screen->post_type, (array) $s['post_types'], true ) ) {
+	if ( ! in_array( $key, (array) $s['screens'], true ) ) {
 		return;
 	}
 	$css = qot_cac_css( $s );
@@ -407,7 +450,7 @@ add_action( 'admin_enqueue_scripts', 'qot_cac_list_styles' );
  */
 function qot_cac_remember_columns() {
 	$screen = get_current_screen();
-	if ( ! $screen || 'edit' !== $screen->base || ! current_user_can( 'manage_options' ) ) {
+	if ( '' === qot_cac_screen_key( $screen ) || ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
 	$seen = get_option( QOT_CAC_SEEN, array() );
@@ -429,7 +472,7 @@ function qot_cac_remember_columns() {
 		update_option( QOT_CAC_SEEN, $new, false );
 	}
 }
-add_action( 'admin_footer-edit.php', 'qot_cac_remember_columns' );
+add_action( 'admin_footer', 'qot_cac_remember_columns' );
 
 /* ------------------------------------------------------------------ *
  * Settings page
@@ -696,7 +739,7 @@ function qot_cac_admin_script() {
 		} );
 		h += '</tbody></table>';
 		demo.innerHTML = h;
-		var anyType = form.querySelectorAll( '[name="qot_cac[post_types][]"]:checked' ).length > 0;
+		var anyType = form.querySelectorAll( '[name="qot_cac[screens][]"]:checked' ).length > 0;
 		document.getElementById( 'qcc-off' ).style.display = anyType ? 'none' : 'block';
 		syncResets();
 		fit();
@@ -767,7 +810,7 @@ function qot_cac_render_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'QOT Color Admin Columns', 'qot-color-admin-columns' ); ?></h1>
-		<p><?php esc_html_e( 'Give each column of your Posts and Pages lists its own soft colour, so titles, categories and dates are easy to tell apart at a glance. The preview updates as you go.', 'qot-color-admin-columns' ); ?></p>
+		<p><?php esc_html_e( 'Give each column of your Posts, Pages, Media, Comments and Links lists its own soft colour, so titles, categories and dates are easy to tell apart at a glance. The preview updates as you go.', 'qot-color-admin-columns' ); ?></p>
 		<div class="qcc-wrap">
 			<form method="post" action="options.php" id="qcc-form">
 				<?php settings_fields( 'qot_cac' ); ?>
@@ -869,10 +912,10 @@ function qot_cac_render_page() {
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Lists', 'qot-color-admin-columns' ); ?></th>
 							<td>
-								<?php foreach ( qot_cac_post_types() as $type => $label ) : ?>
-									<label style="display:inline-block;margin:0 16px 6px 0"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[post_types][]" value="<?php echo esc_attr( $type ); ?>" <?php checked( in_array( $type, (array) $s['post_types'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
+								<?php foreach ( qot_cac_screens() as $screen_key => $label ) : ?>
+									<label style="display:inline-block;margin:0 16px 6px 0"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[screens][]" value="<?php echo esc_attr( $screen_key ); ?>" <?php checked( in_array( $screen_key, (array) $s['screens'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
 								<?php endforeach; ?>
-								<p class="description"><?php esc_html_e( 'Untick them all to turn the colours off without losing your choices.', 'qot-color-admin-columns' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Untick them all to turn the colours off without losing your choices. The Media Library is coloured in its list view, not the grid of thumbnails.', 'qot-color-admin-columns' ); ?></p>
 							</td>
 						</tr>
 					</table>

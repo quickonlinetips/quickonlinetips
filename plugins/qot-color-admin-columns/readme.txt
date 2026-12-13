@@ -4,7 +4,7 @@ Tags: admin columns, posts list, admin colors, column colors, admin
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,9 @@ Untick every list under "Where it appears" and save. Your colours are kept.
 Yes. [We can customize it for you](https://www.quickonlinetips.com/archives/hire-us/).
 
 == Changelog ==
+
+= 1.1.1 =
+* Fix: the first save no longer clears the column colours.
 
 = 1.1.0 =
 * Column names in the heading row are bold (can be switched off).

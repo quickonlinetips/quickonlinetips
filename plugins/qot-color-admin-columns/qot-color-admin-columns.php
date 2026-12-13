@@ -3,7 +3,7 @@
  * Plugin Name:       QOT Color Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Give each column of the Posts and Pages admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_CAC_VERSION', '1.1.0' );
+define( 'QOT_CAC_VERSION', '1.1.1' );
 define( 'QOT_CAC_OPTION', 'qot_cac' );
 define( 'QOT_CAC_SEEN', 'qot_cac_seen_columns' );
 
@@ -165,11 +165,17 @@ function qot_cac_sanitize( $in ) {
 	$out['template'] = ( 'custom' === $template || isset( qot_cac_templates()[ $template ] ) ) ? $template : 'pastel';
 
 	$out['colors'] = array();
-	$use           = isset( $in['use'] ) && is_array( $in['use'] ) ? $in['use'] : array();
 	$colors        = isset( $in['colors'] ) && is_array( $in['colors'] ) ? $in['colors'] : array();
+	// The form marks itself with a hidden "form" field and sends a "use" tick
+	// for each coloured column. The first time the setting is saved, WordPress
+	// runs this check again on the already-checked value, which has neither:
+	// there, a colour that is still set means the column stays coloured.
+	$from_form = ! empty( $in['form'] );
+	$use       = isset( $in['use'] ) && is_array( $in['use'] ) ? $in['use'] : array();
 	foreach ( array_keys( qot_cac_columns() ) as $key ) {
 		$color                 = isset( $colors[ $key ] ) ? sanitize_hex_color( $colors[ $key ] ) : '';
-		$out['colors'][ $key ] = ( ! empty( $use[ $key ] ) && $color ) ? $color : '';
+		$wanted                = $from_form ? ! empty( $use[ $key ] ) : true;
+		$out['colors'][ $key ] = ( $wanted && $color ) ? $color : '';
 	}
 
 	$out['alternate'] = ! empty( $in['alternate'] );
@@ -627,6 +633,7 @@ function qot_cac_render_page() {
 		<div class="qcc-wrap">
 			<form method="post" action="options.php" id="qcc-form">
 				<?php settings_fields( 'qot_cac' ); ?>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[form]" value="1">
 
 				<div class="qcc-card qcc-c1">
 					<h2><?php esc_html_e( 'Colour template', 'qot-color-admin-columns' ); ?></h2>

@@ -228,6 +228,12 @@ table.wp-list-table thead th {
 	margin: 0 0 0 6px;
 }
 
+/* It is a link, and WordPress gives button links a taller line: match the two buttons (30px). */
+#screen-meta-links .qot-acw-settings-link .show-settings {
+	line-height: 30px;
+	min-height: 0;
+}
+
 #screen-meta-links .qot-acw-settings-link .show-settings::after {
 	content: "\f111"; /* a gear in place of WordPress's arrow; size and position stay WordPress's own */
 }

@@ -228,9 +228,9 @@ table.wp-list-table thead th {
 	margin: 0 0 0 6px;
 }
 
-/* It is a link, and WordPress gives button links a taller line: match the two buttons (30px). */
+/* It is a link, and WordPress gives button links a taller line: match the two buttons (32px tall). */
 #screen-meta-links .qot-acw-settings-link .show-settings {
-	line-height: 30px;
+	line-height: 31px;
 	min-height: 0;
 }
 

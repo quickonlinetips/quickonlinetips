@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       QOT Admin Column Widths
+ * Plugin Name:       QOT Resize Admin Columns
  * Plugin URI:        https://www.quickonlinetips.com/
  * Description:       Drag the edges of the column headers on any admin list (Posts, Pages, Media, Comments, Users) to set how wide each column is. Widths are saved for you, per screen.
  * Version:           1.0.0
@@ -10,7 +10,7 @@
  * Author URI:        https://www.quickonlinetips.com/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       qot-admin-column-widths
+ * Text Domain:       qot-resize-admin-columns
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -102,9 +102,9 @@ add_filter( 'screen_settings', function ( $settings, $screen ) {
 	if ( ! qot_acw_is_list_screen( $screen ) ) {
 		return $settings;
 	}
-	$settings .= '<fieldset class="qot-acw-options"><legend>' . esc_html__( 'Column widths', 'qot-admin-column-widths' ) . '</legend>'
-		. '<p>' . esc_html__( 'Drag the edge of any column header to resize it. Double-click an edge to undo that column.', 'qot-admin-column-widths' ) . '</p>'
-		. '<button type="button" class="button" id="qot-acw-reset">' . esc_html__( 'Reset column widths', 'qot-admin-column-widths' ) . '</button></fieldset>';
+	$settings .= '<fieldset class="qot-acw-options"><legend>' . esc_html__( 'Column widths', 'qot-resize-admin-columns' ) . '</legend>'
+		. '<p>' . esc_html__( 'Drag the edge of any column header to resize it. Double-click an edge to undo that column.', 'qot-resize-admin-columns' ) . '</p>'
+		. '<button type="button" class="button" id="qot-acw-reset">' . esc_html__( 'Reset column widths', 'qot-resize-admin-columns' ) . '</button></fieldset>';
 	return $settings;
 }, 10, 2 );
 
@@ -112,7 +112,7 @@ add_filter( 'screen_settings', function ( $settings, $screen ) {
  * Support link under the plugin name on the Plugins screen.
  */
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $links ) {
-	$links[] = '<a href="https://wordpress.org/support/plugin/qot-admin-column-widths/" target="_blank" rel="noopener">' . esc_html__( 'Support', 'qot-admin-column-widths' ) . '</a>';
+	$links[] = '<a href="https://wordpress.org/support/plugin/qot-resize-admin-columns/" target="_blank" rel="noopener">' . esc_html__( 'Support', 'qot-resize-admin-columns' ) . '</a>';
 	return $links;
 } );
 

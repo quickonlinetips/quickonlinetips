@@ -1,6 +1,6 @@
-=== QOT Admin Column Widths ===
+=== QOT Resize Admin Columns ===
 Contributors: quickonlinetips
-Tags: admin columns, column width, posts list, resize columns, admin
+Tags: resize columns, admin columns, column width, posts list, admin
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,11 +8,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Drag the column edges on the Posts, Pages, Media, Comments and Users lists to make each column as wide as you want.
+Resize the admin columns: drag the column edges on the Posts, Pages, Media, Comments and Users lists to make each column as wide as you want.
 
 == Description ==
 
-WordPress shares the width of the admin list columns out evenly, so a short column like Categories can take as much room as the Title, and long titles wrap onto three lines. QOT Admin Column Widths lets you fix that with your mouse.
+WordPress shares the width of the admin list columns out evenly, so a short column like Categories can take as much room as the Title, and long titles wrap onto three lines. QOT Resize Admin Columns lets you fix that with your mouse.
 
 * Hover over the column headers and a thin line shows at each column edge. Drag it left or right.
 * The column next to it gives or takes the space, so the table never spills off the screen.

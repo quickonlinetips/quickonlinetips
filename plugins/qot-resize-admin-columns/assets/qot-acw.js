@@ -1,4 +1,4 @@
-/* QOT Admin Column Widths: drag the edge of a column header to resize it. */
+/* QOT Resize Admin Columns: drag the edge of a column header to resize it. */
 ( function () {
 	'use strict';
 

@@ -102,6 +102,13 @@ function qot_move_admin_menu_css( $position ) {
 	// The small white arrows that point from the menu into the page.
 	$arrows = '#adminmenu li a.menu-top:after,#adminmenu li.menu-top:after,#adminmenu li.wp-has-submenu:after{display:none!important}';
 
+	// When the menu is collapsed, WordPress hides each name by moving it 999px to the
+	// left. Away from the left edge that lands on the page itself, so hide the names
+	// the screen-reader way instead (still read out, never seen).
+	$hide = '{position:absolute!important;left:auto!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}';
+	$names = '.folded #adminmenu div.wp-menu-name' . $hide;
+	$auto_names = '.auto-fold #adminmenu div.wp-menu-name' . $hide;
+
 	switch ( $position ) {
 		case 'right':
 			$css = '@media screen and (min-width:783px){'
@@ -114,10 +121,12 @@ function qot_move_admin_menu_css( $position ) {
 				. '#adminmenu .wp-has-current-submenu .wp-submenu{right:auto}'
 				. '.folded #adminmenu .wp-submenu,.folded #adminmenu .wp-has-current-submenu .wp-submenu,.folded #adminmenu .wpil-settings-menu-tabs{right:36px}'
 				. $arrows
+				. $names
 				. '}'
 				. '@media screen and (min-width:783px) and (max-width:960px){'
 				. '.auto-fold #wpcontent,.auto-fold #wpfooter{margin-left:0;margin-right:36px}'
 				. '.auto-fold #adminmenu .wp-submenu,.auto-fold #adminmenu .wp-has-current-submenu .wp-submenu,.auto-fold #adminmenu .wpil-settings-menu-tabs{right:36px}'
+				. $auto_names
 				. '}';
 			break;
 
@@ -144,7 +153,8 @@ function qot_move_admin_menu_css( $position ) {
 				. '#collapse-button .collapse-button-label{white-space:nowrap;padding-right:10px}'
 				// Collapsed: one neat row of icons; each name shows at the top of its pop-up.
 				. '.folded #adminmenu>li.menu-top,.folded #adminmenu>li>a.menu-top,.folded #adminmenu>li#collapse-menu,.folded #collapse-button{width:36px!important}'
-				. '.folded #collapse-button .collapse-button-label{display:none}';
+				. '.folded #collapse-button .collapse-button-label{display:none}'
+				. $names;
 			if ( $top ) {
 				$css .= '#adminmenuwrap{position:relative!important;top:auto!important;float:none;width:100%!important;margin:0}';
 			} else {
@@ -159,6 +169,7 @@ function qot_move_admin_menu_css( $position ) {
 				. '@media screen and (min-width:783px) and (max-width:960px){'
 				. '.auto-fold #adminmenu>li.menu-top,.auto-fold #adminmenu>li>a.menu-top,.auto-fold #adminmenu>li#collapse-menu,.auto-fold #collapse-button{width:36px!important}'
 				. '.auto-fold #collapse-button .collapse-button-label{display:none}'
+				. $auto_names
 				. ( $top ? '' : '.auto-fold #wpbody-content{padding-bottom:110px}.auto-fold #wpfooter{margin-bottom:40px}' )
 				. '}';
 			break;

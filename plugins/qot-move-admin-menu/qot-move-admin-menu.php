@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       QOT Move Admin Menu
- * Plugin URI:        https://www.quickonlinetips.com/
+ * Plugin URI:        https://www.quickonlinetips.com/archives/qot-move-admin-menu-wordpress-plugin/
  * Description:       Move the WordPress admin menu to the left, right, top or bottom of the screen, and choose whether it opens full or collapsed to icons.
  * Version:           1.0.0
  * Requires at least: 5.8

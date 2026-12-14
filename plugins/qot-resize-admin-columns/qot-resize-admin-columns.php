@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       QOT Resize Admin Columns
- * Plugin URI:        https://www.quickonlinetips.com/
+ * Plugin URI:        https://www.quickonlinetips.com/archives/qot-resize-admin-columns-wordpress-plugin/
  * Description:       Drag the edges of the column headers on any admin list (Posts, Pages, Media, Comments, Users) to set how wide each column is, or make every column equal. Widths are saved for you, per screen.
  * Version:           0.1.0
  * Requires at least: 5.8

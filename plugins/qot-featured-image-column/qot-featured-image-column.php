@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       QOT Featured Image Column
- * Plugin URI:        https://www.quickonlinetips.com/
+ * Plugin URI:        https://www.quickonlinetips.com/archives/qot-featured-image-column-wordpress-plugin/
  * Description:       Shows each post's featured image in the Posts, Pages and other admin lists, flags missing, small, broken or alt-less images, and adds a "No Featured Image" view. Turn the column on or off from Screen Options.
  * Version:           0.2.0
  * Requires at least: 5.5

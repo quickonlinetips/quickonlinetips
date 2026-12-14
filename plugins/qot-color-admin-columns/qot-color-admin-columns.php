@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       QOT Color Admin Columns
- * Plugin URI:        https://www.quickonlinetips.com/
+ * Plugin URI:        https://www.quickonlinetips.com/archives/qot-color-admin-columns-wordpress-plugin/
  * Description:       Give each column of the Posts, Pages, Media, Categories, Tags, Users and Links admin lists its own soft background colour, with two alternating shades down the rows. Pick a ready-made colour template or choose every colour yourself.
  * Version:           0.1.0
  * Requires at least: 5.8

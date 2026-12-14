@@ -136,6 +136,7 @@ jobs:
           rsync -a \
             --exclude 'assets/' \
             --exclude 'screenshot-*' \
+            --exclude 'README.md' \
             --exclude '.DS_Store' \
             --exclude '.git*' \
             "$DIR/" "$BUILD/"

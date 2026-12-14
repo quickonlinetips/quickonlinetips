@@ -131,9 +131,13 @@ function qot_move_admin_menu_css( $position ) {
 				. '#adminmenu{float:none;width:auto!important;display:flex;flex-wrap:wrap;margin:0!important;padding:0 6px}'
 				. '#adminmenu>li.menu-top,#adminmenu>li#collapse-menu{position:relative}'
 				// Submenus drop down from the top bar, or open upwards from the bottom bar.
-				. $subs . '{position:absolute!important;display:none;left:0!important;right:auto!important;margin:0!important;min-width:180px;width:auto!important;z-index:9999;'
+				. $subs . '{position:absolute!important;display:none;left:0!important;right:auto!important;margin:0!important;min-width:180px;width:auto!important;'
 				. ( $top ? 'top:100%!important;bottom:auto!important;box-shadow:0 3px 5px rgba(0,0,0,.2)!important}' : 'top:auto!important;bottom:100%!important;box-shadow:0 -3px 5px rgba(0,0,0,.2)!important}' )
 				. '#adminmenu li.opensub>.wp-submenu,#adminmenu li.menu-top:hover>.wp-submenu,#adminmenu li.menu-top:focus-within>.wp-submenu{display:block}'
+				// Keep an open drop-down above the second row of the bar. WordPress gives the
+				// current page's submenu a low layer (3), so the row below drew on top of it.
+				. $subs . '{z-index:9999!important}'
+				. '#adminmenu>li.menu-top:hover,#adminmenu>li.opensub,#adminmenu>li.menu-top:focus-within{z-index:9999}'
 				. $arrows;
 			if ( $top ) {
 				$css .= '#adminmenuwrap{position:relative!important;top:auto!important;float:none;width:100%!important;margin:0}'

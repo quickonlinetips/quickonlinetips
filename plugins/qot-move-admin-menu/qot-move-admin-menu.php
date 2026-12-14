@@ -180,10 +180,13 @@ function qot_move_admin_menu_css( $position ) {
 	return $css;
 }
 
-add_action( 'admin_head', function () {
+// Add the CSS to every admin page through WordPress's own style loader (no file needed).
+add_action( 'admin_enqueue_scripts', function () {
 	$css = qot_move_admin_menu_css( qot_move_admin_menu_settings()['position'] );
 	if ( '' !== $css ) {
-		echo '<style id="qot-move-admin-menu">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed CSS built above, no user input.
+		wp_register_style( 'qot-move-admin-menu', false, array(), QOT_MAM_VERSION );
+		wp_enqueue_style( 'qot-move-admin-menu' );
+		wp_add_inline_style( 'qot-move-admin-menu', $css );
 	}
 } );
 
@@ -231,6 +234,9 @@ add_action( 'admin_menu', function () {
 		wp_register_style( 'qot-move-admin-menu-admin', false, array(), QOT_MAM_VERSION );
 		wp_enqueue_style( 'qot-move-admin-menu-admin' );
 		wp_add_inline_style( 'qot-move-admin-menu-admin', qot_move_admin_menu_admin_base_css() . qot_move_admin_menu_page_css() );
+		wp_register_script( 'qot-move-admin-menu-admin', false, array(), QOT_MAM_VERSION, true );
+		wp_enqueue_script( 'qot-move-admin-menu-admin' );
+		wp_add_inline_script( 'qot-move-admin-menu-admin', qot_move_admin_menu_page_js() );
 	} );
 } );
 
@@ -350,7 +356,17 @@ function qot_move_admin_menu_page() {
 		</div>
 	</div>
 	<?php
+}
+
+
+/**
+ * The settings page's live preview script, added through WordPress's script loader.
+ *
+ * @return string
+ */
+function qot_move_admin_menu_page_js() {
 	$data = array(
+		'name'  => QOT_MAM_OPTION,
 		'items' => array(
 			array( 'dashicons-dashboard', __( 'Dashboard', 'qot-move-admin-menu' ) ),
 			array( 'dashicons-admin-post', __( 'Posts', 'qot-move-admin-menu' ) ),
@@ -373,17 +389,16 @@ function qot_move_admin_menu_page() {
 			'collapsed' => __( 'Every page opens with icons only.', 'qot-move-admin-menu' ),
 		),
 	);
-	?>
-	<script>
+	return 'var qmamData = ' . wp_json_encode( $data ) . ';' . <<<'JS'
 	( function () {
-		var D = <?php echo wp_json_encode( $data ); ?>;
+		var D = qmamData;
 		var form = document.getElementById( 'qmam-form' );
 		var mock = document.getElementById( 'qmam-mock' );
 		var menu = document.getElementById( 'qmam-menu' );
 		var line = document.getElementById( 'qmam-preview-line' );
 
 		function val( n ) {
-			var c = form.querySelector( 'input[name="<?php echo esc_js( $name ); ?>[' + n + ']"]:checked' );
+			var c = form.querySelector( 'input[name="' + D.name + '[' + n + ']"]:checked' );
 			return c ? c.value : '';
 		}
 		function esc( s ) {
@@ -406,8 +421,7 @@ function qot_move_admin_menu_page() {
 		form.addEventListener( 'change', preview );
 		preview();
 	}() );
-	</script>
-	<?php
+JS;
 }
 
 /**

@@ -70,8 +70,7 @@ function qot_move_admin_menu_starts() {
  * Open or collapse the menu as each page loads. WordPress keeps this choice in
  * the "mfold" user setting (o = open, f = folded); setting it here, before the
  * admin header is printed, makes this page open the chosen way. The Collapse
- * button still works for the page that is open. The bottom bar always shows
- * icons only, as all the names would not fit in one row.
+ * button still works for the page that is open.
  */
 add_action( 'admin_init', function () {
 	if ( wp_doing_ajax() || ! get_current_user_id() ) {
@@ -79,7 +78,7 @@ add_action( 'admin_init', function () {
 	}
 	$set  = qot_move_admin_menu_settings();
 	$want = '';
-	if ( 'bottom' === $set['position'] || 'collapsed' === $set['start'] ) {
+	if ( 'collapsed' === $set['start'] ) {
 		$want = 'f';
 	} elseif ( 'open' === $set['start'] ) {
 		$want = 'o';
@@ -138,31 +137,30 @@ function qot_move_admin_menu_css( $position ) {
 				// current page's submenu a low layer (3), so the row below drew on top of it.
 				. $subs . '{z-index:9999!important}'
 				. '#adminmenu>li.menu-top:hover,#adminmenu>li.opensub,#adminmenu>li.menu-top:focus-within{z-index:9999}'
-				. $arrows;
+				. $arrows
+				// Open: icon and name side by side, wrapping onto a second row when needed.
+				. '#adminmenu>li.menu-top,#adminmenu>li#collapse-menu,#adminmenu>li>a.menu-top,#collapse-button{width:auto!important}'
+				. '#adminmenu div.wp-menu-name{padding-right:10px}'
+				. '#collapse-button .collapse-button-label{white-space:nowrap;padding-right:10px}'
+				// Collapsed: one neat row of icons; each name shows at the top of its pop-up.
+				. '.folded #adminmenu>li.menu-top,.folded #adminmenu>li>a.menu-top,.folded #adminmenu>li#collapse-menu,.folded #collapse-button{width:36px!important}'
+				. '.folded #collapse-button .collapse-button-label{display:none}';
 			if ( $top ) {
-				$css .= '#adminmenuwrap{position:relative!important;top:auto!important;float:none;width:100%!important;margin:0}'
-					// Open: icon and name side by side, wrapping onto a second row when needed.
-					. '#adminmenu>li.menu-top,#adminmenu>li#collapse-menu,#adminmenu>li>a.menu-top,#collapse-button{width:auto!important}'
-					. '#adminmenu div.wp-menu-name{padding-right:10px}'
-					. '#collapse-button .collapse-button-label{white-space:nowrap;padding-right:10px}'
-					// Collapsed: one neat row of icons.
-					. '.folded #adminmenu>li.menu-top,.folded #adminmenu>li>a.menu-top,.folded #adminmenu>li#collapse-menu,.folded #collapse-button{width:36px!important}'
-					. '.folded #collapse-button .collapse-button-label{display:none}'
-					. '}'
-					. '@media screen and (min-width:783px) and (max-width:960px){'
-					. '.auto-fold #adminmenu>li.menu-top,.auto-fold #adminmenu>li>a.menu-top,.auto-fold #adminmenu>li#collapse-menu,.auto-fold #collapse-button{width:36px!important}'
-					. '.auto-fold #collapse-button .collapse-button-label{display:none}'
-					. '}';
+				$css .= '#adminmenuwrap{position:relative!important;top:auto!important;float:none;width:100%!important;margin:0}';
 			} else {
 				$css .= '#adminmenuwrap{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%!important;float:none;margin:0;z-index:9990;box-shadow:0 -2px 6px rgba(0,0,0,.25)}'
-					// Icons only, centred; the name shows at the top of each item's pop-up.
 					. '#adminmenu{justify-content:center}'
-					. '#adminmenu li#collapse-menu,#adminmenu div.wp-menu-name{display:none}'
-					. '#adminmenu>li.menu-top,#adminmenu>li>a.menu-top{width:36px!important}'
-					// Room at the end of the page so the bar never covers the last lines or the footer.
-					. '#wpbody-content{padding-bottom:110px}#wpfooter{margin-bottom:40px}'
-					. '}';
+					// Room at the end of the page so the bar never covers the last lines or the
+					// footer: more while it shows names (two or three rows), less for one row of icons.
+					. '#wpbody-content{padding-bottom:190px}#wpfooter{margin-bottom:120px}'
+					. '.folded #wpbody-content{padding-bottom:110px}.folded #wpfooter{margin-bottom:40px}';
 			}
+			$css .= '}'
+				. '@media screen and (min-width:783px) and (max-width:960px){'
+				. '.auto-fold #adminmenu>li.menu-top,.auto-fold #adminmenu>li>a.menu-top,.auto-fold #adminmenu>li#collapse-menu,.auto-fold #collapse-button{width:36px!important}'
+				. '.auto-fold #collapse-button .collapse-button-label{display:none}'
+				. ( $top ? '' : '.auto-fold #wpbody-content{padding-bottom:110px}.auto-fold #wpfooter{margin-bottom:40px}' )
+				. '}';
 			break;
 
 		default:
@@ -244,9 +242,6 @@ function qot_move_admin_menu_page_css() {
 		'.qmam-pic-right{flex-direction:row-reverse}' .
 		'.qmam-pic-top,.qmam-pic-bottom{flex-direction:column}.qmam-pic-top:before,.qmam-pic-bottom:before{flex-basis:8px}' .
 		'.qmam-pic-bottom{flex-direction:column-reverse}' .
-		'.qmam-note{display:none;margin:8px 0 0;padding:6px 10px;border-left:4px solid #dba617;background:#fcf9e8}' .
-		'.qmam-is-bottom .qmam-note{display:block}' .
-		'.qmam-is-bottom .qmam-starts{opacity:.5}' .
 		// The mock admin screen in the preview.
 		'.qmam-screen{padding:0}' .
 		'.qmam-mock{display:flex;flex-direction:column;height:300px;font-size:12px;background:#f0f0f1}' .
@@ -266,7 +261,6 @@ function qot_move_admin_menu_page_css() {
 		'.qmam-pos-bottom .qmam-body{flex-direction:column-reverse}' .
 		'.qmam-pos-top .qmam-menu,.qmam-pos-bottom .qmam-menu{width:auto;flex-direction:row;flex-wrap:wrap;padding:0 4px}' .
 		'.qmam-pos-bottom .qmam-menu{justify-content:center}' .
-		'.qmam-pos-bottom .qmam-name{display:none}' .
 		'.qmam-pos-top .qmam-item,.qmam-pos-bottom .qmam-item{padding:5px 7px}';
 }
 
@@ -284,7 +278,7 @@ function qot_move_admin_menu_page() {
 		<h1><?php esc_html_e( 'QOT Move Admin Menu', 'qot-move-admin-menu' ); ?></h1>
 		<p><?php esc_html_e( 'Choose where the admin menu sits and how it looks when a page opens. The preview updates as you go; your admin changes after you save.', 'qot-move-admin-menu' ); ?></p>
 		<div class="qmam-wrap">
-			<form method="post" action="options.php" id="qmam-form" class="<?php echo 'bottom' === $set['position'] ? 'qmam-is-bottom' : ''; ?>">
+			<form method="post" action="options.php" id="qmam-form">
 				<?php settings_fields( 'qot_move_admin_menu' ); ?>
 
 				<div class="qmam-card qmam-c1">
@@ -302,7 +296,7 @@ function qot_move_admin_menu_page() {
 										</label>
 									<?php endforeach; ?>
 								</div>
-								<p class="description"><?php esc_html_e( 'Right suits people who keep the mouse on the right. Top gives the page the full width. Bottom is a row of icons, like a dock. Phones always keep the normal WordPress menu.', 'qot-move-admin-menu' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Right suits people who keep the mouse on the right. Top gives the page the full width. Bottom is a bar along the bottom of the screen, like a dock. Phones always keep the normal WordPress menu.', 'qot-move-admin-menu' ); ?></p>
 							</td>
 						</tr>
 					</table>
@@ -320,7 +314,6 @@ function qot_move_admin_menu_page() {
 									<?php endforeach; ?>
 								</fieldset>
 								<p class="description"><?php esc_html_e( 'Collapsed shows only the icons and gives the page more room; hover an icon to see its name and links. The Collapse Menu button still works on the page you are on.', 'qot-move-admin-menu' ); ?></p>
-								<p class="qmam-note"><?php esc_html_e( 'The bottom bar always shows icons only, so this choice is not used while the menu is at the bottom.', 'qot-move-admin-menu' ); ?></p>
 							</td>
 						</tr>
 					</table>
@@ -363,7 +356,7 @@ function qot_move_admin_menu_page() {
 			'left'      => __( 'The menu on the left, where WordPress puts it.', 'qot-move-admin-menu' ),
 			'right'     => __( 'The menu on the right; pop-up links open to its left.', 'qot-move-admin-menu' ),
 			'top'       => __( 'The menu as a bar across the top; links drop down when you hover an item.', 'qot-move-admin-menu' ),
-			'bottom'    => __( 'The menu as a row of icons along the bottom; links open upwards.', 'qot-move-admin-menu' ),
+			'bottom'    => __( 'The menu as a bar along the bottom that stays in place; links open upwards.', 'qot-move-admin-menu' ),
 			'remember'  => __( 'Shown open here; each person still gets the look they last chose.', 'qot-move-admin-menu' ),
 			'open'      => __( 'Every page opens with the names showing.', 'qot-move-admin-menu' ),
 			'collapsed' => __( 'Every page opens with icons only.', 'qot-move-admin-menu' ),
@@ -395,10 +388,8 @@ function qot_move_admin_menu_page() {
 		function preview() {
 			var pos = val( 'position' ) || 'left';
 			var start = val( 'start' ) || 'remember';
-			var bottom = 'bottom' === pos;
-			mock.className = 'qmam-mock qmam-pos-' + pos + ( ( bottom || 'collapsed' === start ) ? ' qmam-folded' : '' );
-			form.classList.toggle( 'qmam-is-bottom', bottom );
-			line.textContent = D.txt[ pos ] + ' ' + ( bottom ? '' : D.txt[ start ] );
+			mock.className = 'qmam-mock qmam-pos-' + pos + ( 'collapsed' === start ? ' qmam-folded' : '' );
+			line.textContent = D.txt[ pos ] + ' ' + D.txt[ start ];
 		}
 
 		form.addEventListener( 'change', preview );

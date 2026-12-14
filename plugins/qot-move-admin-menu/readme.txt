@@ -16,7 +16,7 @@ The WordPress admin menu always sits on the left. QOT Move Admin Menu lets you p
 
 * **Right:** the same menu on the right side of the screen, close to the scroll bar. Pop-up links open to its left.
 * **Top:** a bar across the top of the screen with drop-down links, so your posts list and editor get the full width.
-* **Bottom:** a row of icons along the bottom, like a dock. Links open upwards and show the item's name.
+* **Bottom:** a bar along the bottom of the screen that stays in place, like a dock. Links open upwards.
 * **Left:** where WordPress puts it, if you want to go back.
 * **When a page opens:** keep WordPress's own behaviour (it remembers what each person last chose), or always open the menu with names, or always collapsed to icons for more room.
 * The menu stays in place while you scroll, and works with menus added by other plugins.
@@ -40,7 +40,11 @@ Yes. The position and the "when a page opens" choice apply to everyone who uses 
 
 = Can I still collapse the menu? =
 
-Yes, with the Collapse Menu button, as usual. If you chose "Always open" or "Always collapsed", the next page opens that way again. The bottom bar is always icons only.
+Yes, with the Collapse Menu button, as usual. If you chose "Always open" or "Always collapsed", the next page opens that way again.
+
+= Why does the top or bottom bar have two rows? =
+
+With the names showing, the menu items don't all fit in one row, so the bar wraps. Choose "Always collapsed, icons only" for one neat row of icons; hover an icon to see its name and links.
 
 = Can I change the order of the menu items? =
 

@@ -231,8 +231,8 @@ add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $li
 function qot_move_admin_menu_page_css() {
 	return
 		// Position choices: each radio shows a tiny screen with the menu in that place.
-		'.qmam-spots{display:flex;flex-wrap:wrap;gap:10px}' .
-		'.qmam-spots label{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:82px;padding:10px 8px 8px;border:1px solid #dcdcde;border-radius:6px;cursor:pointer;background:#fff}' .
+		'.qmam-spots{display:flex;flex-wrap:wrap;gap:8px}' .
+		'.qmam-spots label{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;padding:10px 6px 8px;border:1px solid #dcdcde;border-radius:6px;cursor:pointer;background:#fff}' .
 		'.qmam-spots label:has(input:checked){border-color:#2271b1;box-shadow:0 0 0 1px #2271b1;background:#f0f6fc}' .
 		'.qmam-spots input{margin:0}' .
 		'.qmam-pic{display:flex;width:48px;height:34px;border:1px solid #a7aaad;border-radius:3px;background:#f6f7f7;overflow:hidden}' .

@@ -134,6 +134,53 @@ PLUGINS = {
             <rect x="180" y="174" width="22" height="26" rx="4" fill="{GREEN}" stroke="#181d2a" stroke-width="5"/>
           </svg>""",
     },
+    "qot-move-admin-menu": {
+        "title": 'QOT <span class="g">Move</span><br>Admin Menu',
+        "sub": "Put the WordPress admin menu on the right, top or bottom.",
+        "winw": 690,
+        "window": f"""
+          <div class="head">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="spacer"></div>
+            <span style="font-size:17px;color:#8b97ab;margin-right:4px">Left</span>
+            <span style="font-size:17px;font-weight:bold;color:{GREEN};border:2px solid {GREEN};
+                  border-radius:9px;padding:3px 12px">Right</span>
+            <span style="font-size:17px;color:#8b97ab;margin-left:4px">Top</span>
+            <span style="font-size:17px;color:#8b97ab;margin-left:4px">Bottom</span>
+          </div>
+          <div style="display:flex;height:250px">
+            <div style="flex:1;padding:28px 30px">
+              <div style="font-size:26px;font-weight:bold;margin-bottom:22px">Posts</div>
+              <div style="height:12px;width:94%;background:#2b3448;border-radius:6px;margin-bottom:16px"></div>
+              <div style="height:12px;width:72%;background:#2b3448;border-radius:6px;margin-bottom:16px"></div>
+              <div style="height:12px;width:88%;background:#2b3448;border-radius:6px;margin-bottom:16px"></div>
+              <div style="height:12px;width:60%;background:#2b3448;border-radius:6px;margin-bottom:16px"></div>
+              <div style="height:12px;width:80%;background:#2b3448;border-radius:6px"></div>
+            </div>
+            <div style="width:86px;background:#1a2030;border-left:2px solid #2e3648;padding:16px 0;
+                        display:flex;flex-direction:column;align-items:center;gap:13px">
+              <div style="width:34px;height:20px;border-radius:5px;background:#3a465f"></div>
+              <div style="width:34px;height:20px;border-radius:5px;background:{GREEN}"></div>
+              <div style="width:34px;height:20px;border-radius:5px;background:#3a465f"></div>
+              <div style="width:34px;height:20px;border-radius:5px;background:#3a465f"></div>
+              <div style="width:34px;height:20px;border-radius:5px;background:#3a465f"></div>
+              <div style="width:34px;height:20px;border-radius:5px;background:#3a465f"></div>
+              <div style="width:34px;height:20px;border-radius:5px;background:#3a465f"></div>
+            </div>
+          </div>""",
+        "icon": f"""
+          <svg viewBox="0 0 256 256" width="256" height="256">
+            <rect x="40" y="58" width="176" height="140" rx="18" fill="none"
+                  stroke="{GREEN}" stroke-width="14"/>
+            <path d="M162 58h36a18 18 0 0 1 18 18v104a18 18 0 0 1-18 18h-36z" fill="{GREEN}"/>
+            <path d="M70 128h62" stroke="{BLUE}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M112 106l24 22-24 22" stroke="{BLUE}" stroke-width="13" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="176" y="86" width="26" height="10" rx="5" fill="#181d2a"/>
+            <rect x="176" y="106" width="26" height="10" rx="5" fill="#181d2a"/>
+            <rect x="176" y="126" width="26" height="10" rx="5" fill="#181d2a"/>
+          </svg>""",
+    },
 }
 
 

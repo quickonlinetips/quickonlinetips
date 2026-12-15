@@ -47,7 +47,14 @@
 		return last;
 	}
 
+	// Saves go one at a time, and the newest list always wins, so quick clicks never undo each other.
+	var busy = false, again = false;
 	function save() {
+		if ( busy ) {
+			again = true;
+			return;
+		}
+		busy = true;
 		var body = new FormData();
 		body.append( 'action', 'qot_pin_admin_menu' );
 		body.append( 'nonce', D.nonce );
@@ -55,7 +62,14 @@
 		fetch( D.ajax, { method: 'POST', credentials: 'same-origin', body: body } )
 			.then( function ( r ) { return r.json(); } )
 			.then( function ( r ) { if ( ! r || ! r.success ) { throw new Error(); } } )
-			.catch( function () { window.alert( D.failed ); } );
+			.catch( function () { again = false; window.alert( D.failed ); } )
+			.then( function () {
+				busy = false;
+				if ( again ) {
+					again = false;
+					save();
+				}
+			} );
 	}
 
 	items().forEach( function ( li ) {

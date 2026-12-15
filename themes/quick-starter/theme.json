@@ -1,0 +1,51 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": false,
+		"layout": {
+			"contentSize": "720px",
+			"wideSize": "1100px"
+		},
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"palette": [
+				{ "slug": "accent", "name": "Accent", "color": "#1a5fd6" },
+				{ "slug": "text", "name": "Text", "color": "#1f2328" },
+				{ "slug": "muted", "name": "Muted text", "color": "#5b636e" },
+				{ "slug": "background", "name": "Background", "color": "#ffffff" },
+				{ "slug": "soft", "name": "Soft background", "color": "#f5f6f8" },
+				{ "slug": "border", "name": "Border", "color": "#d8dce1" },
+				{ "slug": "highlight", "name": "Highlight", "color": "#fff3a3" },
+				{ "slug": "success", "name": "Green", "color": "#1a7f37" },
+				{ "slug": "danger", "name": "Red", "color": "#c62828" }
+			]
+		},
+		"typography": {
+			"defaultFontSizes": false,
+			"fluid": true,
+			"fontSizes": [
+				{ "slug": "small", "name": "Small", "size": "0.875rem" },
+				{ "slug": "medium", "name": "Normal", "size": "1.0625rem" },
+				{ "slug": "large", "name": "Large", "size": "1.35rem", "fluid": { "min": "1.2rem", "max": "1.35rem" } },
+				{ "slug": "x-large", "name": "Extra large", "size": "1.95rem", "fluid": { "min": "1.5rem", "max": "1.95rem" } },
+				{ "slug": "xx-large", "name": "Huge", "size": "2.6rem", "fluid": { "min": "1.9rem", "max": "2.6rem" } }
+			]
+		},
+		"spacing": {
+			"units": [ "px", "rem", "em", "%", "vh", "vw" ],
+			"defaultSpacingSizes": false,
+			"spacingSizes": [
+				{ "slug": "10", "name": "1", "size": "0.25rem" },
+				{ "slug": "20", "name": "2", "size": "0.5rem" },
+				{ "slug": "30", "name": "3", "size": "1rem" },
+				{ "slug": "40", "name": "4", "size": "1.5rem" },
+				{ "slug": "50", "name": "5", "size": "2.5rem" },
+				{ "slug": "60", "name": "6", "size": "4rem" }
+			]
+		}
+	},
+	"styles": {}
+}

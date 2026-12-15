@@ -1,0 +1,714 @@
+/*!
+ * base.css v0.1.0 - modern reset + readable defaults
+ * Part of Quick CSS (working name) by QuickOnlineTips - MIT licence
+ * Works on its own. Change the settings in :root to restyle everything.
+ */
+
+/* ---------- Settings (override these in your own CSS) ---------- */
+:root {
+  --qc-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --qc-font-heading: var(--qc-font);
+  --qc-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --qc-font-size: 1.0625rem;          /* about 17px */
+  --qc-line-height: 1.65;
+  --qc-measure: 70ch;                  /* comfortable reading width for .prose */
+
+  --qc-bg: #ffffff;
+  --qc-bg-soft: #f5f6f8;               /* code, quotes, table stripes */
+  --qc-text: #1f2328;
+  --qc-text-soft: #5b636e;             /* captions, meta text */
+  --qc-border: #d8dce1;
+  --qc-link: #1a5fd6;
+  --qc-link-hover: #0f3f99;
+  --qc-accent: #1a5fd6;                /* buttons, focus ring */
+  --qc-accent-text: #ffffff;
+  --qc-mark: #fff3a3;
+
+  --qc-radius: 6px;
+  --qc-gap: 1.25rem;                   /* space between blocks of text */
+
+  color-scheme: light;
+}
+
+/* Automatic dark mode. Turn off with <html data-theme="light">,
+   force on with <html data-theme="dark">. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --qc-bg: #15171a;
+    --qc-bg-soft: #1f2226;
+    --qc-text: #e6e8eb;
+    --qc-text-soft: #a3abb5;
+    --qc-border: #343a41;
+    --qc-link: #7fb0ff;
+    --qc-link-hover: #b3d0ff;
+    --qc-accent: #5b9bff;
+    --qc-accent-text: #0b1220;
+    --qc-mark: #5c4d00;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --qc-bg: #15171a;
+  --qc-bg-soft: #1f2226;
+  --qc-text: #e6e8eb;
+  --qc-text-soft: #a3abb5;
+  --qc-border: #343a41;
+  --qc-link: #7fb0ff;
+  --qc-link-hover: #b3d0ff;
+  --qc-accent: #5b9bff;
+  --qc-accent-text: #0b1220;
+  --qc-mark: #5c4d00;
+  color-scheme: dark;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+body {
+  min-height: 100vh;
+  background: var(--qc-bg);
+  color: var(--qc-text);
+  font-family: var(--qc-font);
+  font-size: var(--qc-font-size);
+  line-height: var(--qc-line-height);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+img, picture, video, canvas, svg, iframe, embed, object { display: block; max-width: 100%; }
+img, video { height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- Text flow ---------- */
+p, ul, ol, dl, blockquote, pre, table, figure, hr, details, fieldset, address {
+  margin-block-end: var(--qc-gap);
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--qc-font-heading);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-block: 1.6em 0.6em;
+  text-wrap: balance;
+}
+:is(h1, h2, h3, h4, h5, h6):first-child { margin-block-start: 0; }
+h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem); }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.95rem); }
+h3 { font-size: 1.35rem; }
+h4 { font-size: 1.15rem; }
+h5 { font-size: 1rem; }
+h6 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; }
+p { text-wrap: pretty; }
+ul, ol { padding-inline-start: 1.5em; }
+li + li { margin-block-start: 0.25em; }
+li > ul, li > ol { margin-block: 0.25em 0; }
+dt { font-weight: 700; }
+dd { margin-inline-start: 1.5em; margin-block-end: 0.5em; }
+small { font-size: 0.875em; }
+sub, sup { font-size: 0.75em; line-height: 0; position: relative; vertical-align: baseline; }
+sup { top: -0.5em; }
+sub { bottom: -0.25em; }
+mark { background: var(--qc-mark); color: inherit; padding: 0 .15em; border-radius: 2px; }
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+address { font-style: normal; }
+
+/* ---------- Links ---------- */
+a { color: var(--qc-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--qc-link-hover); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--qc-accent); outline-offset: 2px; }
+
+/* ---------- Quotes, lines, code ---------- */
+blockquote {
+  display: flow-root;   /* sits beside floated images instead of under them */
+  padding: 0.75em 1.25em;
+  border-inline-start: 4px solid var(--qc-border);
+  background: var(--qc-bg-soft);
+  border-radius: 0 var(--qc-radius) var(--qc-radius) 0;
+}
+blockquote > :last-child { margin-block-end: 0; }
+blockquote cite, figcaption { display: block; font-size: 0.875em; color: var(--qc-text-soft); font-style: normal; }
+figcaption { margin-block-start: 0.5em; }
+hr { border: 0; border-top: 1px solid var(--qc-border); margin-block: 2em; }
+code, kbd, samp, pre { font-family: var(--qc-font-mono); font-size: 0.9em; }
+code, kbd, samp { background: var(--qc-bg-soft); padding: 0.12em 0.35em; border-radius: 4px; }
+kbd { border: 1px solid var(--qc-border); border-bottom-width: 2px; }
+pre {
+  display: flow-root;
+  background: var(--qc-bg-soft);
+  padding: 1em 1.25em;
+  border-radius: var(--qc-radius);
+  overflow-x: auto;
+  line-height: 1.5;
+  tab-size: 4;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* ---------- Tables (wide tables scroll inside .table-wrap) ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+th, td { padding: 0.6em 0.75em; text-align: start; vertical-align: top; border-bottom: 1px solid var(--qc-border); }
+thead th { border-bottom-width: 2px; font-weight: 700; }
+tfoot td { border-top: 2px solid var(--qc-border); border-bottom: 0; }
+caption { caption-side: bottom; padding-top: 0.5em; font-size: 0.875em; color: var(--qc-text-soft); text-align: start; }
+.table-wrap { overflow-x: auto; margin-block-end: var(--qc-gap); }
+.table-wrap > table { margin: 0; }
+table.striped tbody tr:nth-child(odd) { background: var(--qc-bg-soft); }
+
+/* ---------- Forms ---------- */
+label { display: inline-block; font-weight: 600; margin-block-end: 0.3em; }
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="submit"], [type="button"], [type="reset"], [type="file"]),
+select, textarea {
+  display: block;
+  width: 100%;
+  padding: 0.55em 0.75em;
+  background: var(--qc-bg);
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius);
+  line-height: 1.4;
+}
+textarea { min-height: 8em; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--qc-accent); outline-offset: 0; border-color: var(--qc-accent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--qc-accent); width: 1.05em; height: 1.05em; vertical-align: -0.1em; }
+::placeholder { color: var(--qc-text-soft); opacity: 1; }
+fieldset { border: 1px solid var(--qc-border); border-radius: var(--qc-radius); padding: 1em 1.25em; }
+legend { font-weight: 700; padding: 0 0.4em; }
+:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Buttons ---------- */
+button, .button,
+input[type="submit"], input[type="button"], input[type="reset"] {
+  display: inline-block;
+  padding: 0.6em 1.2em;
+  background: var(--qc-accent);
+  color: var(--qc-accent-text);
+  border: 1px solid var(--qc-accent);
+  border-radius: var(--qc-radius);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .button:hover,
+input[type="submit"]:hover, input[type="button"]:hover, input[type="reset"]:hover {
+  filter: brightness(0.92);
+  color: var(--qc-accent-text);
+  text-decoration: none;
+}
+.button.outline { background: transparent; color: var(--qc-accent); }
+
+/* ---------- Details / summary ---------- */
+details { border: 1px solid var(--qc-border); border-radius: var(--qc-radius); padding: 0.6em 1em; }
+summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-block-end: 0.5em; }
+
+/* ---------- Helpers ---------- */
+.prose { max-width: var(--qc-measure); }
+.muted { color: var(--qc-text-soft); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/*!
+ * grid.css v0.1.0 - 12-column responsive grid + auto card grid
+ * Part of Quick CSS (working name) by QuickOnlineTips - MIT licence
+ * Works on its own. Mobile first: everything stacks on phones
+ * until you say otherwise.
+ *
+ * Screen sizes:  sm >= 576px   md >= 768px   lg >= 1024px   xl >= 1280px
+ */
+
+/* ---------- Containers ---------- */
+.container,
+.container-narrow,
+.container-wide {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--qc-container-pad, 1rem);
+  max-width: var(--qc-container, 1200px);
+}
+.container-narrow { max-width: var(--qc-container-narrow, 760px); }
+.container-wide   { max-width: var(--qc-container-wide, 1440px); }
+.container-fluid  { width: 100%; padding-inline: var(--qc-container-pad, 1rem); }
+
+/* ---------- 12-column grid ----------
+   <div class="row">
+     <div class="col-12 col-md-8">Main</div>
+     <div class="col-12 col-md-4">Sidebar</div>
+   </div>
+*/
+.row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--qc-grid-gap, 1.5rem);
+}
+.row > * { grid-column: span 12; min-width: 0; }   /* stack by default */
+.row.gap-0 { gap: 0; }
+.row.gap-sm { gap: calc(var(--qc-grid-gap, 1.5rem) / 2); }
+.row.gap-lg { gap: calc(var(--qc-grid-gap, 1.5rem) * 2); }
+
+.row > .col-1  { grid-column: span 1; }
+.row > .col-2  { grid-column: span 2; }
+.row > .col-3  { grid-column: span 3; }
+.row > .col-4  { grid-column: span 4; }
+.row > .col-5  { grid-column: span 5; }
+.row > .col-6  { grid-column: span 6; }
+.row > .col-7  { grid-column: span 7; }
+.row > .col-8  { grid-column: span 8; }
+.row > .col-9  { grid-column: span 9; }
+.row > .col-10 { grid-column: span 10; }
+.row > .col-11 { grid-column: span 11; }
+.row > .col-12 { grid-column: span 12; }
+
+@media (min-width: 576px) {
+  .row > .col-sm-1  { grid-column: span 1; }
+  .row > .col-sm-2  { grid-column: span 2; }
+  .row > .col-sm-3  { grid-column: span 3; }
+  .row > .col-sm-4  { grid-column: span 4; }
+  .row > .col-sm-5  { grid-column: span 5; }
+  .row > .col-sm-6  { grid-column: span 6; }
+  .row > .col-sm-7  { grid-column: span 7; }
+  .row > .col-sm-8  { grid-column: span 8; }
+  .row > .col-sm-9  { grid-column: span 9; }
+  .row > .col-sm-10 { grid-column: span 10; }
+  .row > .col-sm-11 { grid-column: span 11; }
+  .row > .col-sm-12 { grid-column: span 12; }
+}
+@media (min-width: 768px) {
+  .row > .col-md-1  { grid-column: span 1; }
+  .row > .col-md-2  { grid-column: span 2; }
+  .row > .col-md-3  { grid-column: span 3; }
+  .row > .col-md-4  { grid-column: span 4; }
+  .row > .col-md-5  { grid-column: span 5; }
+  .row > .col-md-6  { grid-column: span 6; }
+  .row > .col-md-7  { grid-column: span 7; }
+  .row > .col-md-8  { grid-column: span 8; }
+  .row > .col-md-9  { grid-column: span 9; }
+  .row > .col-md-10 { grid-column: span 10; }
+  .row > .col-md-11 { grid-column: span 11; }
+  .row > .col-md-12 { grid-column: span 12; }
+}
+@media (min-width: 1024px) {
+  .row > .col-lg-1  { grid-column: span 1; }
+  .row > .col-lg-2  { grid-column: span 2; }
+  .row > .col-lg-3  { grid-column: span 3; }
+  .row > .col-lg-4  { grid-column: span 4; }
+  .row > .col-lg-5  { grid-column: span 5; }
+  .row > .col-lg-6  { grid-column: span 6; }
+  .row > .col-lg-7  { grid-column: span 7; }
+  .row > .col-lg-8  { grid-column: span 8; }
+  .row > .col-lg-9  { grid-column: span 9; }
+  .row > .col-lg-10 { grid-column: span 10; }
+  .row > .col-lg-11 { grid-column: span 11; }
+  .row > .col-lg-12 { grid-column: span 12; }
+}
+@media (min-width: 1280px) {
+  .row > .col-xl-1  { grid-column: span 1; }
+  .row > .col-xl-2  { grid-column: span 2; }
+  .row > .col-xl-3  { grid-column: span 3; }
+  .row > .col-xl-4  { grid-column: span 4; }
+  .row > .col-xl-6  { grid-column: span 6; }
+  .row > .col-xl-8  { grid-column: span 8; }
+  .row > .col-xl-9  { grid-column: span 9; }
+  .row > .col-xl-12 { grid-column: span 12; }
+}
+
+/* ---------- Equal columns, no maths ----------
+   <div class="cols cols-md-3"> ...three equal boxes from tablet up... </div>
+*/
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qc-grid-gap, 1.5rem);
+}
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 576px) {
+  .cols-sm-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-sm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .cols-md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-md-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-md-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .cols-lg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-lg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-lg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cols-lg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cols-lg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ---------- Auto card grid: fits as many as there is room for ----------
+   <div class="grid-auto"> ...cards... </div>
+   Change the smallest card width with style="--qc-card-min: 12rem"
+*/
+.grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--qc-card-min, 16rem), 100%), 1fr));
+  gap: var(--qc-grid-gap, 1.5rem);
+}
+
+/* ---------- Content + sidebar layout ----------
+   <div class="layout-sidebar"><main>...</main><aside>...</aside></div>
+   Sidebar goes beside the content from md up; add .sidebar-left to swap.
+*/
+.layout-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--qc-grid-gap, 1.5rem) * 1.5);
+}
+@media (min-width: 900px) {
+  .layout-sidebar { grid-template-columns: minmax(0, 1fr) var(--qc-sidebar, 300px); }
+  .layout-sidebar.sidebar-left { grid-template-columns: var(--qc-sidebar, 300px) minmax(0, 1fr); }
+  .layout-sidebar.sidebar-left > :first-child { order: 2; }
+}
+/*!
+ * space.css v0.1.0 - padding, margin, alignment and display helpers
+ * Part of Quick CSS (working name) by QuickOnlineTips - MIT licence
+ * Works on its own. One spacing scale for everything:
+ *   0 = none  1 = 4px  2 = 8px  3 = 16px  4 = 24px  5 = 40px  6 = 64px
+ * Change the scale once in :root and every class follows.
+ */
+
+:root {
+  --qc-space-1: .25rem;
+  --qc-space-2: .5rem;
+  --qc-space-3: 1rem;
+  --qc-space-4: 1.5rem;
+  --qc-space-5: 2.5rem;
+  --qc-space-6: 4rem;
+}
+
+/* ---------- Padding: p, px (left+right), py (top+bottom), pt, pb, pl, pr ---------- */
+.p-0 { padding: 0 !important; }
+.p-1 { padding: var(--qc-space-1, .25rem) !important; }
+.p-2 { padding: var(--qc-space-2, .5rem) !important; }
+.p-3 { padding: var(--qc-space-3, 1rem) !important; }
+.p-4 { padding: var(--qc-space-4, 1.5rem) !important; }
+.p-5 { padding: var(--qc-space-5, 2.5rem) !important; }
+.p-6 { padding: var(--qc-space-6, 4rem) !important; }
+.px-0 { padding-left: 0 !important; padding-right: 0 !important; }
+.px-1 { padding-left: var(--qc-space-1, .25rem) !important; padding-right: var(--qc-space-1, .25rem) !important; }
+.px-2 { padding-left: var(--qc-space-2, .5rem) !important; padding-right: var(--qc-space-2, .5rem) !important; }
+.px-3 { padding-left: var(--qc-space-3, 1rem) !important; padding-right: var(--qc-space-3, 1rem) !important; }
+.px-4 { padding-left: var(--qc-space-4, 1.5rem) !important; padding-right: var(--qc-space-4, 1.5rem) !important; }
+.px-5 { padding-left: var(--qc-space-5, 2.5rem) !important; padding-right: var(--qc-space-5, 2.5rem) !important; }
+.px-6 { padding-left: var(--qc-space-6, 4rem) !important; padding-right: var(--qc-space-6, 4rem) !important; }
+.py-0 { padding-top: 0 !important; padding-bottom: 0 !important; }
+.py-1 { padding-top: var(--qc-space-1, .25rem) !important; padding-bottom: var(--qc-space-1, .25rem) !important; }
+.py-2 { padding-top: var(--qc-space-2, .5rem) !important; padding-bottom: var(--qc-space-2, .5rem) !important; }
+.py-3 { padding-top: var(--qc-space-3, 1rem) !important; padding-bottom: var(--qc-space-3, 1rem) !important; }
+.py-4 { padding-top: var(--qc-space-4, 1.5rem) !important; padding-bottom: var(--qc-space-4, 1.5rem) !important; }
+.py-5 { padding-top: var(--qc-space-5, 2.5rem) !important; padding-bottom: var(--qc-space-5, 2.5rem) !important; }
+.py-6 { padding-top: var(--qc-space-6, 4rem) !important; padding-bottom: var(--qc-space-6, 4rem) !important; }
+.pt-0 { padding-top: 0 !important; }
+.pt-1 { padding-top: var(--qc-space-1, .25rem) !important; }
+.pt-2 { padding-top: var(--qc-space-2, .5rem) !important; }
+.pt-3 { padding-top: var(--qc-space-3, 1rem) !important; }
+.pt-4 { padding-top: var(--qc-space-4, 1.5rem) !important; }
+.pt-5 { padding-top: var(--qc-space-5, 2.5rem) !important; }
+.pt-6 { padding-top: var(--qc-space-6, 4rem) !important; }
+.pb-0 { padding-bottom: 0 !important; }
+.pb-1 { padding-bottom: var(--qc-space-1, .25rem) !important; }
+.pb-2 { padding-bottom: var(--qc-space-2, .5rem) !important; }
+.pb-3 { padding-bottom: var(--qc-space-3, 1rem) !important; }
+.pb-4 { padding-bottom: var(--qc-space-4, 1.5rem) !important; }
+.pb-5 { padding-bottom: var(--qc-space-5, 2.5rem) !important; }
+.pb-6 { padding-bottom: var(--qc-space-6, 4rem) !important; }
+.pl-0 { padding-left: 0 !important; }
+.pl-1 { padding-left: var(--qc-space-1, .25rem) !important; }
+.pl-2 { padding-left: var(--qc-space-2, .5rem) !important; }
+.pl-3 { padding-left: var(--qc-space-3, 1rem) !important; }
+.pl-4 { padding-left: var(--qc-space-4, 1.5rem) !important; }
+.pl-5 { padding-left: var(--qc-space-5, 2.5rem) !important; }
+.pl-6 { padding-left: var(--qc-space-6, 4rem) !important; }
+.pr-0 { padding-right: 0 !important; }
+.pr-1 { padding-right: var(--qc-space-1, .25rem) !important; }
+.pr-2 { padding-right: var(--qc-space-2, .5rem) !important; }
+.pr-3 { padding-right: var(--qc-space-3, 1rem) !important; }
+.pr-4 { padding-right: var(--qc-space-4, 1.5rem) !important; }
+.pr-5 { padding-right: var(--qc-space-5, 2.5rem) !important; }
+.pr-6 { padding-right: var(--qc-space-6, 4rem) !important; }
+
+/* ---------- Margin: m, mx, my, mt, mb, ml, mr ---------- */
+.m-0 { margin: 0 !important; }
+.m-1 { margin: var(--qc-space-1, .25rem) !important; }
+.m-2 { margin: var(--qc-space-2, .5rem) !important; }
+.m-3 { margin: var(--qc-space-3, 1rem) !important; }
+.m-4 { margin: var(--qc-space-4, 1.5rem) !important; }
+.m-5 { margin: var(--qc-space-5, 2.5rem) !important; }
+.m-6 { margin: var(--qc-space-6, 4rem) !important; }
+.mx-0 { margin-left: 0 !important; margin-right: 0 !important; }
+.mx-1 { margin-left: var(--qc-space-1, .25rem) !important; margin-right: var(--qc-space-1, .25rem) !important; }
+.mx-2 { margin-left: var(--qc-space-2, .5rem) !important; margin-right: var(--qc-space-2, .5rem) !important; }
+.mx-3 { margin-left: var(--qc-space-3, 1rem) !important; margin-right: var(--qc-space-3, 1rem) !important; }
+.mx-4 { margin-left: var(--qc-space-4, 1.5rem) !important; margin-right: var(--qc-space-4, 1.5rem) !important; }
+.mx-5 { margin-left: var(--qc-space-5, 2.5rem) !important; margin-right: var(--qc-space-5, 2.5rem) !important; }
+.mx-6 { margin-left: var(--qc-space-6, 4rem) !important; margin-right: var(--qc-space-6, 4rem) !important; }
+.my-0 { margin-top: 0 !important; margin-bottom: 0 !important; }
+.my-1 { margin-top: var(--qc-space-1, .25rem) !important; margin-bottom: var(--qc-space-1, .25rem) !important; }
+.my-2 { margin-top: var(--qc-space-2, .5rem) !important; margin-bottom: var(--qc-space-2, .5rem) !important; }
+.my-3 { margin-top: var(--qc-space-3, 1rem) !important; margin-bottom: var(--qc-space-3, 1rem) !important; }
+.my-4 { margin-top: var(--qc-space-4, 1.5rem) !important; margin-bottom: var(--qc-space-4, 1.5rem) !important; }
+.my-5 { margin-top: var(--qc-space-5, 2.5rem) !important; margin-bottom: var(--qc-space-5, 2.5rem) !important; }
+.my-6 { margin-top: var(--qc-space-6, 4rem) !important; margin-bottom: var(--qc-space-6, 4rem) !important; }
+.mt-0 { margin-top: 0 !important; }
+.mt-1 { margin-top: var(--qc-space-1, .25rem) !important; }
+.mt-2 { margin-top: var(--qc-space-2, .5rem) !important; }
+.mt-3 { margin-top: var(--qc-space-3, 1rem) !important; }
+.mt-4 { margin-top: var(--qc-space-4, 1.5rem) !important; }
+.mt-5 { margin-top: var(--qc-space-5, 2.5rem) !important; }
+.mt-6 { margin-top: var(--qc-space-6, 4rem) !important; }
+.mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: var(--qc-space-1, .25rem) !important; }
+.mb-2 { margin-bottom: var(--qc-space-2, .5rem) !important; }
+.mb-3 { margin-bottom: var(--qc-space-3, 1rem) !important; }
+.mb-4 { margin-bottom: var(--qc-space-4, 1.5rem) !important; }
+.mb-5 { margin-bottom: var(--qc-space-5, 2.5rem) !important; }
+.mb-6 { margin-bottom: var(--qc-space-6, 4rem) !important; }
+.ml-0 { margin-left: 0 !important; }
+.ml-1 { margin-left: var(--qc-space-1, .25rem) !important; }
+.ml-2 { margin-left: var(--qc-space-2, .5rem) !important; }
+.ml-3 { margin-left: var(--qc-space-3, 1rem) !important; }
+.ml-4 { margin-left: var(--qc-space-4, 1.5rem) !important; }
+.ml-5 { margin-left: var(--qc-space-5, 2.5rem) !important; }
+.ml-6 { margin-left: var(--qc-space-6, 4rem) !important; }
+.mr-0 { margin-right: 0 !important; }
+.mr-1 { margin-right: var(--qc-space-1, .25rem) !important; }
+.mr-2 { margin-right: var(--qc-space-2, .5rem) !important; }
+.mr-3 { margin-right: var(--qc-space-3, 1rem) !important; }
+.mr-4 { margin-right: var(--qc-space-4, 1.5rem) !important; }
+.mr-5 { margin-right: var(--qc-space-5, 2.5rem) !important; }
+.mr-6 { margin-right: var(--qc-space-6, 4rem) !important; }
+
+.mx-auto { margin-left: auto !important; margin-right: auto !important; }
+.ml-auto { margin-left: auto !important; }
+.mr-auto { margin-right: auto !important; }
+
+/* ---------- Gap (for flex and grid boxes) ---------- */
+.gap-0 { gap: 0 !important; }
+.gap-1 { gap: var(--qc-space-1, .25rem) !important; }
+.gap-2 { gap: var(--qc-space-2, .5rem) !important; }
+.gap-3 { gap: var(--qc-space-3, 1rem) !important; }
+.gap-4 { gap: var(--qc-space-4, 1.5rem) !important; }
+.gap-5 { gap: var(--qc-space-5, 2.5rem) !important; }
+.gap-6 { gap: var(--qc-space-6, 4rem) !important; }
+
+/* ---------- Text alignment ---------- */
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+.text-justify { text-align: justify !important; }
+.text-uppercase { text-transform: uppercase !important; }
+.text-nowrap { white-space: nowrap !important; }
+
+/* ---------- Flex lines (put things in a row and line them up) ----------
+   <div class="flex items-center justify-between gap-3"> ... </div>
+*/
+.flex { display: flex !important; }
+.inline-flex { display: inline-flex !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.flex-col { flex-direction: column !important; }
+.flex-1 { flex: 1 1 0% !important; min-width: 0; }
+.items-start { align-items: flex-start !important; }
+.items-center { align-items: center !important; }
+.items-end { align-items: flex-end !important; }
+.justify-start { justify-content: flex-start !important; }
+.justify-center { justify-content: center !important; }
+.justify-end { justify-content: flex-end !important; }
+.justify-between { justify-content: space-between !important; }
+.center { display: flex !important; align-items: center !important; justify-content: center !important; }
+
+/* ---------- Floats ---------- */
+.float-left { float: left !important; margin: 0 var(--qc-space-3, 1rem) var(--qc-space-3, 1rem) 0; }
+.float-right { float: right !important; margin: 0 0 var(--qc-space-3, 1rem) var(--qc-space-3, 1rem); }
+.clearfix::after { content: ""; display: table; clear: both; }
+
+/* ---------- Sizing ---------- */
+.w-100 { width: 100% !important; }
+.h-100 { height: 100% !important; }
+.full-screen { min-height: 100vh; min-height: 100dvh; }
+.rounded { border-radius: var(--qc-radius, 6px) !important; }
+.rounded-full { border-radius: 9999px !important; }
+
+/* ---------- Display ---------- */
+.hidden { display: none !important; }
+.block { display: block !important; }
+.inline-block { display: inline-block !important; }
+
+/* ---------- Show or hide by screen size ----------
+   phone < 576px   tablet 576-1023px   desktop >= 1024px
+*/
+@media (max-width: 575.98px) { .hide-phone { display: none !important; } }
+@media (min-width: 576px) and (max-width: 1023.98px) { .hide-tablet { display: none !important; } }
+@media (min-width: 1024px) { .hide-desktop { display: none !important; } }
+@media (min-width: 576px) { .phone-only { display: none !important; } }
+@media (max-width: 1023.98px) { .desktop-only { display: none !important; } }
+/*!
+ * wp.css v0.1.0 - styles for WordPress's own markup and blocks
+ * Part of Quick CSS (working name) by QuickOnlineTips - MIT licence
+ * For any classic WordPress theme. Covers what WordPress outputs by itself:
+ * image alignments, wide/full blocks, captions, galleries, embeds,
+ * menus, widgets, comments, pagination, sticky posts and screen-reader text.
+ * WordPress still loads its own block CSS; this file makes it sit right
+ * inside a classic theme.
+ */
+
+:root {
+  --qc-content: 720px;      /* normal width of post text */
+  --qc-wide: 1100px;        /* width of "Wide width" blocks */
+}
+
+/* ---------- Accessibility (required by WordPress.org) ---------- */
+.screen-reader-text {
+  border: 0; clip: rect(1px, 1px, 1px, 1px); clip-path: inset(50%);
+  height: 1px; width: 1px; margin: -1px; overflow: hidden; padding: 0;
+  position: absolute !important; word-wrap: normal !important;
+}
+.screen-reader-text:focus, .skip-link:focus {
+  clip: auto !important; clip-path: none; height: auto; width: auto;
+  display: block; left: 1rem; top: 1rem; z-index: 100000;
+  padding: .75rem 1.25rem; background: var(--qc-bg, #fff); color: var(--qc-link, #1a5fd6);
+  font-weight: 700; text-decoration: none; border-radius: var(--qc-radius, 6px);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+/* ---------- Post content width + wide/full blocks ----------
+   Put class "entry-content" on the box that holds the_content().
+   Normal blocks get a readable width; Wide and Full blocks break out. */
+.entry-content > * {
+  max-width: var(--qc-content, 720px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.entry-content > .alignwide { max-width: var(--qc-wide, 1100px); }
+.entry-content > .alignfull {
+  max-width: none;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+/* Inside a sidebar layout the column is already narrow: text fills it
+   and wide/full blocks stay in it. */
+.has-sidebar .entry-content > * { max-width: 100%; }
+.has-sidebar .entry-content > .alignfull,
+.has-sidebar .entry-content > .alignwide { width: auto; max-width: 100%; margin-left: 0; margin-right: 0; }
+.entry-content::after { content: ""; display: table; clear: both; }
+
+/* ---------- Left / right / centre alignment ---------- */
+.alignleft { float: left; margin: .3em 1.5em 1em 0; }
+.alignright { float: right; margin: .3em 0 1em 1.5em; }
+.aligncenter { display: block; margin-left: auto; margin-right: auto; text-align: center; clear: both; }
+.entry-content > .alignleft, .entry-content > .alignright { max-width: min(50%, calc(var(--qc-content, 720px) / 2)); }
+/* keep floats inside the text column on big screens */
+@media (min-width: 900px) {
+  body:not(.has-sidebar) .entry-content > .alignleft { margin-left: max(0px, calc((100% - var(--qc-content, 720px)) / 2)); }
+  body:not(.has-sidebar) .entry-content > .alignright { margin-right: max(0px, calc((100% - var(--qc-content, 720px)) / 2)); }
+}
+@media (max-width: 575.98px) {
+  .alignleft, .alignright { float: none; margin: 0 auto 1em; }
+  .entry-content > .alignleft, .entry-content > .alignright { max-width: 100%; }
+}
+
+/* ---------- Images, captions, galleries ---------- */
+.wp-caption { max-width: 100%; margin-bottom: 1.25em; }
+.wp-caption img { display: block; }
+.wp-caption-text, .wp-element-caption, .gallery-caption {
+  font-size: .875em; color: var(--qc-text-soft, #5b636e); margin-top: .5em; text-align: center;
+}
+.wp-block-image { margin-bottom: 1.25em; }
+.wp-block-image img { border-radius: var(--qc-img-radius, 0); }
+.gallery { display: grid; gap: 1rem; grid-template-columns: repeat(var(--gallery-cols, 3), minmax(0, 1fr)); margin-bottom: 1.25em; }
+.gallery-columns-1 { --gallery-cols: 1; } .gallery-columns-2 { --gallery-cols: 2; }
+.gallery-columns-3 { --gallery-cols: 3; } .gallery-columns-4 { --gallery-cols: 4; }
+.gallery-columns-5 { --gallery-cols: 5; } .gallery-columns-6 { --gallery-cols: 6; }
+.gallery-item { margin: 0; text-align: center; }
+@media (max-width: 575.98px) { .gallery { --gallery-cols: 2 !important; } }
+
+/* ---------- Embeds (YouTube etc. stay in proportion) ---------- */
+.wp-block-embed { margin-bottom: 1.25em; }
+.wp-block-embed__wrapper { position: relative; }
+.wp-embed-responsive .wp-has-aspect-ratio .wp-block-embed__wrapper::before { content: ""; display: block; padding-top: 56.25%; }
+.wp-embed-responsive .wp-has-aspect-ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wp-embed-responsive .wp-embed-aspect-4-3 .wp-block-embed__wrapper::before { padding-top: 75%; }
+.wp-embed-responsive .wp-embed-aspect-1-1 .wp-block-embed__wrapper::before { padding-top: 100%; }
+.wp-embed-responsive .wp-embed-aspect-9-16 .wp-block-embed__wrapper::before { padding-top: 177.78%; }
+
+/* ---------- Common blocks inside a classic theme ---------- */
+.wp-block-quote { border-inline-start: 4px solid var(--qc-border, #d8dce1); padding-inline-start: 1.25em; }
+.wp-block-pullquote { border-block: 4px solid var(--qc-border, #d8dce1); padding: 1.5em 0; text-align: center; font-size: 1.2em; }
+.wp-block-separator { border: 0; border-top: 1px solid var(--qc-border, #d8dce1); }
+.wp-block-separator:not(.is-style-wide):not(.is-style-dots) { max-width: 120px !important; }
+.wp-block-table { overflow-x: auto; }
+.wp-block-table table { margin-bottom: 0; }
+.wp-block-code { border: 1px solid var(--qc-border, #d8dce1); }
+.wp-block-button__link { border-radius: var(--qc-radius, 6px); text-decoration: none; }
+.wp-block-cover, .wp-block-group.has-background { margin-bottom: 1.25em; }
+.wp-block-group.has-background, .wp-block-column.has-background { padding: 1.25em 1.5em; }
+.wp-block-columns { margin-bottom: 1.25em; }
+.has-drop-cap:not(:focus)::first-letter { font-size: 3.4em; line-height: .9; font-weight: 700; margin: .05em .1em 0 0; float: left; }
+
+/* ---------- Posts ---------- */
+.sticky { position: relative; }
+.sticky .entry-title::before { content: "\2605  "; color: var(--qc-accent, #1a5fd6); }
+.entry-title a { color: inherit; text-decoration: none; }
+.entry-title a:hover { text-decoration: underline; }
+.entry-meta, .entry-footer { font-size: .9em; color: var(--qc-text-soft, #5b636e); }
+.entry-meta a, .entry-footer a { color: inherit; }
+.post-thumbnail img { width: 100%; border-radius: var(--qc-radius, 6px); }
+.page-links { clear: both; margin: 1.5em 0; }
+.updated:not(.published) { display: none; }
+
+/* ---------- Menus (wp_nav_menu with class "menu") ---------- */
+.menu, .menu ul { list-style: none; margin: 0; padding: 0; }
+.menu li { margin: 0; }
+.menu a { display: block; padding: .5em .75em; text-decoration: none; }
+.menu .current-menu-item > a, .menu .current_page_item > a { font-weight: 700; }
+
+/* ---------- Pagination and post navigation ---------- */
+.nav-links { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin: 2em 0; }
+.pagination .nav-links { justify-content: center; }
+.page-numbers {
+  display: inline-block; min-width: 2.4em; padding: .4em .7em; text-align: center;
+  border: 1px solid var(--qc-border, #d8dce1); border-radius: var(--qc-radius, 6px); text-decoration: none;
+}
+.page-numbers.current { background: var(--qc-accent, #1a5fd6); border-color: var(--qc-accent, #1a5fd6); color: var(--qc-accent-text, #fff); }
+.page-numbers.dots { border-color: transparent; }
+.post-navigation .nav-subtitle { display: block; font-size: .8em; color: var(--qc-text-soft, #5b636e); }
+
+/* ---------- Widgets ---------- */
+.widget { margin-bottom: 2em; }
+.widget-title, .widget .wp-block-heading { font-size: 1.1rem; margin: 0 0 .75em; }
+.widget ul { list-style: none; padding: 0; }
+.widget li { padding: .3em 0; border-bottom: 1px solid var(--qc-border, #d8dce1); }
+.widget li:last-child { border-bottom: 0; }
+.widget select { max-width: 100%; }
+.search-form { display: flex; gap: .5rem; }
+.search-form label { flex: 1; margin: 0; }
+.wp-block-search__inside-wrapper { display: flex; gap: .5rem; }
+.wp-calendar-table { width: 100%; text-align: center; }
+
+/* ---------- Comments ---------- */
+.comment-list, .comment-list .children { list-style: none; padding: 0; }
+.comment-list .children { margin-left: 1.5em; padding-left: 1em; border-left: 2px solid var(--qc-border, #d8dce1); }
+.comment-body { padding: 1em 0; border-bottom: 1px solid var(--qc-border, #d8dce1); }
+.comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .9em; margin-bottom: .5em; }
+.comment-author .avatar { display: inline-block; vertical-align: middle; border-radius: 50%; margin-right: .5em; }
+.comment-metadata a { color: var(--qc-text-soft, #5b636e); }
+.bypostauthor > .comment-body .fn::after { content: " (author)"; font-weight: 400; font-size: .85em; color: var(--qc-text-soft, #5b636e); }
+.reply { font-size: .9em; }
+.comment-respond { margin-top: 2em; }
+.comment-form p { margin-bottom: 1em; }
+.comment-form-cookies-consent label { display: inline; font-weight: 400; }
+.comment-awaiting-moderation { font-style: italic; color: var(--qc-text-soft, #5b636e); }

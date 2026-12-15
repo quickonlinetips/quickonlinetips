@@ -15,7 +15,7 @@ Hover any admin menu item and click the pin: it jumps to the top of the WordPres
 Plugins keep adding items to the WordPress admin menu, and the ones you use every day end up far down the list. QOT Pin Admin Menu puts them back within reach.
 
 * Hover any item in the left admin menu and a small pin appears on its right.
-* Click the pin and the item moves to the top of the menu straight away, with a thin line under your pinned group.
+* Click the pin and the item moves to the top of the menu straight away, with a thin line under your pinned group. Pinned items keep a blue pin, so you can always see which ones are pinned.
 * It stays at the top on every admin screen, every time you log in.
 * Pin as many items as you like; they keep the order you pinned them in.
 * Click the blue pin again to unpin; the item goes back to its usual place.

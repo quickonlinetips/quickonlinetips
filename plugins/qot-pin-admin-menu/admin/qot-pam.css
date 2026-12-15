@@ -32,8 +32,15 @@
 	outline: 0;
 	box-shadow: 0 0 0 1px #72aee6;
 }
+/* Pinned items always show their blue pin, so everyone can see what is pinned. */
 #adminmenu li.menu-top > .qpam-pin[aria-pressed="true"] {
+	opacity: 1;
 	color: #72aee6;
+	background: transparent;
+}
+#adminmenu li.menu-top:hover > .qpam-pin[aria-pressed="true"],
+#adminmenu li.menu-top > .qpam-pin[aria-pressed="true"]:focus {
+	background: rgba(0, 0, 0, .35);
 }
 #adminmenu li.menu-top > .qpam-pin[aria-pressed="true"]:before {
 	transform: none;

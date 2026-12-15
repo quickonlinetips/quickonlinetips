@@ -4,7 +4,7 @@ Tags: admin menu, pin, favorites, dashboard, menu order
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,9 @@ Plugins keep adding items to the WordPress admin menu, and the ones you use ever
 * Each user has their own pins, so you never change anyone else's menu.
 * Works with menu items added by other plugins and themes.
 
-No settings page, nothing added to your site's front end.
+* Settings > QOT Pin Admin Menu: choose the design and colour of the pin people see on hover, and of the pin on pinned items (pin, star, heart, flag, map pin, arrow or lock), with a live preview.
+
+Nothing is added to your site's front end.
 
 Made by [Quick Online Tips](https://www.quickonlinetips.com/), with more tips on [WordPress](https://www.quickonlinetips.com/archives/category/wordpress/).
 
@@ -43,10 +45,15 @@ Not yet: version 0.1 pins the main menu items.
 = Why don't I see the pins? =
 The pins show when the menu is open with its labels. They are hidden on the collapsed icon menu and on phones.
 
+= Can I change how the pins look? =
+Yes. Go to Settings > QOT Pin Admin Menu and pick a design and colour for each pin. You can also choose to show the pin on pinned items only on hover.
+
 = What happens when I delete the plugin? =
 Everyone's pins are removed and the menu goes back to normal.
 
 == Changelog ==
 
-= 0.1.0 =
+= 0.2.0 =
 * First version: hover a main admin menu item, click the pin to move it to the top; click again to unpin.
+* Pinned items keep their pin showing, so you can see what is pinned.
+* Settings page to choose the design and colour of both pins, with a live preview.

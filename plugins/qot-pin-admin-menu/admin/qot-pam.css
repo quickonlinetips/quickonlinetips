@@ -10,40 +10,34 @@
 	border: 0;
 	border-radius: 4px;
 	background: rgba(0, 0, 0, .35);
-	color: #c3c4c7;
 	cursor: pointer;
 	opacity: 0;
 	transition: opacity .12s, color .12s;
 }
 #adminmenu li.menu-top > .qpam-pin:before {
-	content: "\f109";
 	display: block;
 	font: normal 16px/22px dashicons;
-	transform: rotate(45deg);
 	transition: transform .15s;
 }
 #adminmenu li.menu-top:hover > .qpam-pin,
 #adminmenu li.menu-top > .qpam-pin:focus {
 	opacity: 1;
 }
+/* The design and colours of both pins come from Settings > QOT Pin Admin Menu. */
 #adminmenu li.menu-top > .qpam-pin:hover,
 #adminmenu li.menu-top > .qpam-pin:focus {
-	color: #fff;
+	filter: brightness(1.25);
 	outline: 0;
 	box-shadow: 0 0 0 1px #72aee6;
 }
 /* Pinned items always show their blue pin, so everyone can see what is pinned. */
 #adminmenu li.menu-top > .qpam-pin[aria-pressed="true"] {
 	opacity: 1;
-	color: #72aee6;
 	background: transparent;
 }
 #adminmenu li.menu-top:hover > .qpam-pin[aria-pressed="true"],
 #adminmenu li.menu-top > .qpam-pin[aria-pressed="true"]:focus {
 	background: rgba(0, 0, 0, .35);
-}
-#adminmenu li.menu-top > .qpam-pin[aria-pressed="true"]:before {
-	transform: none;
 }
 /* A thin line under the last pinned item keeps the pinned group apart. */
 #adminmenu li.qpam-last {

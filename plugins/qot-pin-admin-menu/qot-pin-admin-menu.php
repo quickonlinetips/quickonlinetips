@@ -53,6 +53,7 @@ add_filter( 'custom_menu_order', function ( $custom ) {
 }, 999 );
 
 add_filter( 'menu_order', function ( $order ) {
+	$GLOBALS['qot_pin_admin_menu_home'] = $order; // The usual order, so an unpinned item can go back to its place.
 	$pinned = qot_pin_admin_menu_pinned();
 	if ( ! $pinned || ! is_array( $order ) ) {
 		return $order;
@@ -106,6 +107,7 @@ add_action( 'admin_enqueue_scripts', function () {
 			array(
 				'items'  => $items,
 				'pinned' => qot_pin_admin_menu_pinned(),
+				'home'   => isset( $GLOBALS['qot_pin_admin_menu_home'] ) ? array_values( (array) $GLOBALS['qot_pin_admin_menu_home'] ) : array(),
 				'ajax'   => admin_url( 'admin-ajax.php' ),
 				'nonce'  => wp_create_nonce( 'qot_pin_admin_menu' ),
 				'pin'    => __( 'Pin %s to the top', 'qot-pin-admin-menu' ),

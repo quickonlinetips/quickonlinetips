@@ -47,6 +47,33 @@
 		return last;
 	}
 
+	// Put an unpinned item back in its usual place: before the next unpinned item that
+	// follows it in WordPress's own order, or before the separator if one comes first.
+	function goHome( li ) {
+		var home = D.home || [], at = home.indexOf( D.items[ li.id ] ), sep = false, next = null;
+		for ( var k = at + 1; at > -1 && k < home.length && ! next; k++ ) {
+			if ( 0 === String( home[ k ] ).indexOf( 'separator' ) ) {
+				sep = true;
+				continue;
+			}
+			if ( pinned.indexOf( home[ k ] ) > -1 ) {
+				continue;
+			}
+			items().forEach( function ( x ) {
+				if ( ! next && x !== li && D.items[ x.id ] === home[ k ] ) {
+					next = x;
+				}
+			} );
+		}
+		if ( next ) {
+			var prev = next.previousElementSibling;
+			menu.insertBefore( li, sep && prev && prev.classList.contains( 'wp-menu-separator' ) ? prev : next );
+		} else if ( at > -1 ) {
+			// It was the last item: put it back at the end, above Collapse menu.
+			menu.insertBefore( li, document.getElementById( 'collapse-menu' ) );
+		}
+	}
+
 	// Saves go one at a time, and the newest list always wins, so quick clicks never undo each other.
 	var busy = false, again = false;
 	function save() {
@@ -83,12 +110,8 @@
 			var slug = D.items[ li.id ], i = pinned.indexOf( slug );
 			if ( i > -1 ) {
 				pinned.splice( i, 1 );
-				var last = arrange();
-				// Until the next page load, park the unpinned item just below the pinned group.
-				menu.insertBefore( li, last ? last.nextSibling : menu.firstElementChild );
-				if ( ! last ) {
-					window.location.reload();
-				}
+				goHome( li );
+				arrange();
 			} else {
 				pinned.push( slug );
 				arrange();

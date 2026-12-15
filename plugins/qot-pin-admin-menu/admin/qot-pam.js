@@ -1,0 +1,87 @@
+/* QOT Pin Admin Menu: hover a menu item, click the pin, it moves to the top. */
+( function () {
+	var D = window.QOTPAM, menu = document.getElementById( 'adminmenu' );
+	if ( ! D || ! menu ) {
+		return;
+	}
+	var pinned = ( D.pinned || [] ).slice();
+
+	function label( li ) {
+		var n = li.querySelector( '.wp-menu-name' );
+		var t = n ? n.cloneNode( true ) : null;
+		if ( t ) {
+			t.querySelectorAll( '.awaiting-mod, .update-plugins, .screen-reader-text' ).forEach( function ( x ) { x.remove(); } );
+		}
+		return t ? t.textContent.trim() : '';
+	}
+
+	function items() {
+		return Array.prototype.filter.call( menu.children, function ( li ) {
+			return li.id && D.items[ li.id ];
+		} );
+	}
+
+	function setButton( li ) {
+		var b = li.querySelector( ':scope > .qpam-pin' ), on = pinned.indexOf( D.items[ li.id ] ) > -1;
+		b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+		b.title = ( on ? D.unpin : D.pin ).replace( '%s', label( li ) );
+		b.setAttribute( 'aria-label', b.title );
+		li.classList.toggle( 'qpam-pinned', on );
+	}
+
+	// Order the pinned group and mark its last item.
+	function arrange() {
+		var all = items(), first = menu.firstElementChild, last = null;
+		pinned.forEach( function ( slug ) {
+			all.forEach( function ( li ) {
+				if ( D.items[ li.id ] === slug ) {
+					menu.insertBefore( li, last ? last.nextSibling : first );
+					last = li;
+				}
+			} );
+		} );
+		all.forEach( function ( li ) {
+			li.classList.toggle( 'qpam-last', li === last );
+			setButton( li );
+		} );
+		return last;
+	}
+
+	function save() {
+		var body = new FormData();
+		body.append( 'action', 'qot_pin_admin_menu' );
+		body.append( 'nonce', D.nonce );
+		body.append( 'pinned', JSON.stringify( pinned ) );
+		fetch( D.ajax, { method: 'POST', credentials: 'same-origin', body: body } )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( r ) { if ( ! r || ! r.success ) { throw new Error(); } } )
+			.catch( function () { window.alert( D.failed ); } );
+	}
+
+	items().forEach( function ( li ) {
+		var b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = 'qpam-pin';
+		li.appendChild( b );
+		b.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			e.stopPropagation();
+			var slug = D.items[ li.id ], i = pinned.indexOf( slug );
+			if ( i > -1 ) {
+				pinned.splice( i, 1 );
+				var last = arrange();
+				// Until the next page load, park the unpinned item just below the pinned group.
+				menu.insertBefore( li, last ? last.nextSibling : menu.firstElementChild );
+				if ( ! last ) {
+					window.location.reload();
+				}
+			} else {
+				pinned.push( slug );
+				arrange();
+			}
+			b.focus();
+			save();
+		} );
+	} );
+	arrange();
+} )();

@@ -1,0 +1,48 @@
+/* QOT Pin Admin Menu: the pin button on each admin menu item. */
+#adminmenu li.menu-top > .qpam-pin {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	z-index: 3;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: rgba(0, 0, 0, .35);
+	color: #c3c4c7;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity .12s, color .12s;
+}
+#adminmenu li.menu-top > .qpam-pin:before {
+	content: "\f109";
+	display: block;
+	font: normal 16px/22px dashicons;
+	transform: rotate(45deg);
+	transition: transform .15s;
+}
+#adminmenu li.menu-top:hover > .qpam-pin,
+#adminmenu li.menu-top > .qpam-pin:focus {
+	opacity: 1;
+}
+#adminmenu li.menu-top > .qpam-pin:hover,
+#adminmenu li.menu-top > .qpam-pin:focus {
+	color: #fff;
+	outline: 0;
+	box-shadow: 0 0 0 1px #72aee6;
+}
+#adminmenu li.menu-top > .qpam-pin[aria-pressed="true"] {
+	color: #72aee6;
+}
+#adminmenu li.menu-top > .qpam-pin[aria-pressed="true"]:before {
+	transform: none;
+}
+/* A thin line under the last pinned item keeps the pinned group apart. */
+#adminmenu li.qpam-last {
+	margin-bottom: 6px;
+	box-shadow: 0 7px 0 -6px rgba(240, 246, 252, .25);
+}
+/* No pins on the collapsed icon menu or on phones. */
+.folded #adminmenu .qpam-pin { display: none; }
+@media (max-width: 960px) { .auto-fold #adminmenu .qpam-pin { display: none; } }

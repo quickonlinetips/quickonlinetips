@@ -89,7 +89,11 @@ add_action( 'admin_enqueue_scripts', function () {
 		return;
 	}
 	$items = array();
+	$home  = array();
 	foreach ( $menu as $item ) {
+		if ( ! empty( $item[2] ) ) {
+			$home[] = $item[2];
+		}
 		if ( empty( $item[2] ) || empty( $item[5] ) || ( isset( $item[4] ) && false !== strpos( $item[4], 'wp-menu-separator' ) ) ) {
 			continue;
 		}
@@ -107,7 +111,8 @@ add_action( 'admin_enqueue_scripts', function () {
 			array(
 				'items'  => $items,
 				'pinned' => qot_pin_admin_menu_pinned(),
-				'home'   => isset( $GLOBALS['qot_pin_admin_menu_home'] ) ? array_values( (array) $GLOBALS['qot_pin_admin_menu_home'] ) : array(),
+				// With pins, the order from before pinning; with none, the menu as shown.
+				'home'   => isset( $GLOBALS['qot_pin_admin_menu_home'] ) ? array_values( (array) $GLOBALS['qot_pin_admin_menu_home'] ) : $home,
 				'ajax'   => admin_url( 'admin-ajax.php' ),
 				'nonce'  => wp_create_nonce( 'qot_pin_admin_menu' ),
 				'pin'    => __( 'Pin %s to the top', 'qot-pin-admin-menu' ),

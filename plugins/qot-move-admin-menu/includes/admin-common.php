@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return string
  */
-function qot_move_admin_menu_admin_base_css() {
+function qotdev_move_admin_menu_admin_base_css() {
 	return
 		// Settings on the left, the preview on the right; on narrow screens the preview goes on top.
 		'.qmam-wrap{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}' .
@@ -50,7 +50,7 @@ function qot_move_admin_menu_admin_base_css() {
  * The quiet help box: support forum, rating, the rest of the QOT plugin family
  * and a plain customization line. No banners, no notices elsewhere in the admin.
  */
-function qot_move_admin_menu_help_box() {
+function qotdev_move_admin_menu_help_box() {
 	$links = array(
 		'https://wordpress.org/support/plugin/qot-move-admin-menu/'                 => __( 'Ask in the support forum', 'qot-move-admin-menu' ),
 		'https://wordpress.org/support/plugin/qot-move-admin-menu/reviews/#new-post' => __( 'Rate it', 'qot-move-admin-menu' ),
@@ -71,7 +71,7 @@ function qot_move_admin_menu_help_box() {
  * @param string[] $links        Existing links.
  * @return string[]
  */
-function qot_move_admin_menu_plugin_links( $settings_url, $links ) {
+function qotdev_move_admin_menu_plugin_links( $settings_url, $links ) {
 	array_unshift(
 		$links,
 		'<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Settings', 'qot-move-admin-menu' ) . '</a>',

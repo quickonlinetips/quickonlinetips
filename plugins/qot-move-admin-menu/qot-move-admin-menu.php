@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_MAM_VERSION', '1.0.0' );
-define( 'QOT_MAM_OPTION', 'qot_move_admin_menu' );
+define( 'QOTDEV_MAM_VERSION', '1.0.0' );
+define( 'QOTDEV_MAM_OPTION', 'qotdev_move_admin_menu' );
 
 require_once __DIR__ . '/includes/admin-common.php';
 
@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/admin-common.php';
  * Defaults change nothing: the menu stays on the left and WordPress
  * remembers each person's own open or collapsed choice.
  */
-function qot_move_admin_menu_defaults() {
+function qotdev_move_admin_menu_defaults() {
 	return array(
 		'position' => 'left',     // left | right | top | bottom.
 		'start'    => 'remember', // remember | open | collapsed.
@@ -36,15 +36,15 @@ function qot_move_admin_menu_defaults() {
 /**
  * Saved settings merged over the defaults.
  */
-function qot_move_admin_menu_settings() {
-	$saved = get_option( QOT_MAM_OPTION, array() );
-	return array_merge( qot_move_admin_menu_defaults(), is_array( $saved ) ? $saved : array() );
+function qotdev_move_admin_menu_settings() {
+	$saved = get_option( QOTDEV_MAM_OPTION, array() );
+	return array_merge( qotdev_move_admin_menu_defaults(), is_array( $saved ) ? $saved : array() );
 }
 
 /**
  * Where the menu can go.
  */
-function qot_move_admin_menu_positions() {
+function qotdev_move_admin_menu_positions() {
 	return array(
 		'left'   => __( 'Left', 'qot-move-admin-menu' ),
 		'right'  => __( 'Right', 'qot-move-admin-menu' ),
@@ -56,7 +56,7 @@ function qot_move_admin_menu_positions() {
 /**
  * How the menu looks when a page opens.
  */
-function qot_move_admin_menu_starts() {
+function qotdev_move_admin_menu_starts() {
 	return array(
 		'remember'  => __( 'Remember what each person last chose (WordPress default)', 'qot-move-admin-menu' ),
 		'open'      => __( 'Always open, with names', 'qot-move-admin-menu' ),
@@ -76,7 +76,7 @@ add_action( 'admin_init', function () {
 	if ( wp_doing_ajax() || ! get_current_user_id() ) {
 		return;
 	}
-	$set  = qot_move_admin_menu_settings();
+	$set  = qotdev_move_admin_menu_settings();
 	$want = '';
 	if ( 'collapsed' === $set['start'] ) {
 		$want = 'f';
@@ -95,7 +95,7 @@ add_action( 'admin_init', function () {
  * @param string $position left | right | top | bottom.
  * @return string
  */
-function qot_move_admin_menu_css( $position ) {
+function qotdev_move_admin_menu_css( $position ) {
 	// Hidden submenus of the Link Whisper plugin stick out like a submenu; move them with the others.
 	$subs = '#adminmenu .wp-submenu,#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wpil-settings-menu-tabs';
 
@@ -182,9 +182,9 @@ function qot_move_admin_menu_css( $position ) {
 
 // Add the CSS to every admin page through WordPress's own style loader (no file needed).
 add_action( 'admin_enqueue_scripts', function () {
-	$css = qot_move_admin_menu_css( qot_move_admin_menu_settings()['position'] );
+	$css = qotdev_move_admin_menu_css( qotdev_move_admin_menu_settings()['position'] );
 	if ( '' !== $css ) {
-		wp_register_style( 'qot-move-admin-menu', false, array(), QOT_MAM_VERSION );
+		wp_register_style( 'qot-move-admin-menu', false, array(), QOTDEV_MAM_VERSION );
 		wp_enqueue_style( 'qot-move-admin-menu' );
 		wp_add_inline_style( 'qot-move-admin-menu', $css );
 	}
@@ -194,12 +194,12 @@ add_action( 'admin_enqueue_scripts', function () {
 
 add_action( 'admin_init', function () {
 	register_setting(
-		'qot_move_admin_menu',
-		QOT_MAM_OPTION,
+		'qotdev_move_admin_menu',
+		QOTDEV_MAM_OPTION,
 		array(
 			'type'              => 'array',
-			'sanitize_callback' => 'qot_move_admin_menu_sanitize',
-			'default'           => qot_move_admin_menu_defaults(),
+			'sanitize_callback' => 'qotdev_move_admin_menu_sanitize',
+			'default'           => qotdev_move_admin_menu_defaults(),
 		)
 	);
 } );
@@ -210,12 +210,12 @@ add_action( 'admin_init', function () {
  * @param mixed $in Submitted values.
  * @return array
  */
-function qot_move_admin_menu_sanitize( $in ) {
-	$d  = qot_move_admin_menu_defaults();
+function qotdev_move_admin_menu_sanitize( $in ) {
+	$d  = qotdev_move_admin_menu_defaults();
 	$in = is_array( $in ) ? $in : array();
 	return array(
-		'position' => ( isset( $in['position'] ) && array_key_exists( $in['position'], qot_move_admin_menu_positions() ) ) ? $in['position'] : $d['position'],
-		'start'    => ( isset( $in['start'] ) && array_key_exists( $in['start'], qot_move_admin_menu_starts() ) ) ? $in['start'] : $d['start'],
+		'position' => ( isset( $in['position'] ) && array_key_exists( $in['position'], qotdev_move_admin_menu_positions() ) ) ? $in['position'] : $d['position'],
+		'start'    => ( isset( $in['start'] ) && array_key_exists( $in['start'], qotdev_move_admin_menu_starts() ) ) ? $in['start'] : $d['start'],
 	);
 }
 
@@ -225,29 +225,29 @@ add_action( 'admin_menu', function () {
 		__( 'QOT Move Admin Menu', 'qot-move-admin-menu' ),
 		'manage_options',
 		'qot-move-admin-menu',
-		'qot_move_admin_menu_page'
+		'qotdev_move_admin_menu_page'
 	);
 	add_action( 'admin_enqueue_scripts', function ( $h ) use ( $hook ) {
 		if ( $h !== $hook ) {
 			return;
 		}
-		wp_register_style( 'qot-move-admin-menu-admin', false, array(), QOT_MAM_VERSION );
+		wp_register_style( 'qot-move-admin-menu-admin', false, array(), QOTDEV_MAM_VERSION );
 		wp_enqueue_style( 'qot-move-admin-menu-admin' );
-		wp_add_inline_style( 'qot-move-admin-menu-admin', qot_move_admin_menu_admin_base_css() . qot_move_admin_menu_page_css() );
-		wp_register_script( 'qot-move-admin-menu-admin', false, array(), QOT_MAM_VERSION, true );
+		wp_add_inline_style( 'qot-move-admin-menu-admin', qotdev_move_admin_menu_admin_base_css() . qotdev_move_admin_menu_page_css() );
+		wp_register_script( 'qot-move-admin-menu-admin', false, array(), QOTDEV_MAM_VERSION, true );
 		wp_enqueue_script( 'qot-move-admin-menu-admin' );
-		wp_add_inline_script( 'qot-move-admin-menu-admin', qot_move_admin_menu_page_js() );
+		wp_add_inline_script( 'qot-move-admin-menu-admin', qotdev_move_admin_menu_page_js() );
 	} );
 } );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $links ) {
-	return qot_move_admin_menu_plugin_links( admin_url( 'options-general.php?page=qot-move-admin-menu' ), $links );
+	return qotdev_move_admin_menu_plugin_links( admin_url( 'options-general.php?page=qot-move-admin-menu' ), $links );
 } );
 
 /**
  * Page-only CSS: the position choices and the mock admin screen in the preview.
  */
-function qot_move_admin_menu_page_css() {
+function qotdev_move_admin_menu_page_css() {
 	return
 		// Position choices: each radio shows a tiny screen with the menu in that place.
 		'.qmam-spots{display:flex;flex-wrap:wrap;gap:8px}' .
@@ -284,19 +284,19 @@ function qot_move_admin_menu_page_css() {
 /**
  * The settings page.
  */
-function qot_move_admin_menu_page() {
+function qotdev_move_admin_menu_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$set  = qot_move_admin_menu_settings();
-	$name = QOT_MAM_OPTION;
+	$set  = qotdev_move_admin_menu_settings();
+	$name = QOTDEV_MAM_OPTION;
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'QOT Move Admin Menu', 'qot-move-admin-menu' ); ?></h1>
 		<p><?php esc_html_e( 'Choose where the admin menu sits and how it looks when a page opens. The preview updates as you go; your admin changes after you save.', 'qot-move-admin-menu' ); ?></p>
 		<div class="qmam-wrap">
 			<form method="post" action="options.php" id="qmam-form">
-				<?php settings_fields( 'qot_move_admin_menu' ); ?>
+				<?php settings_fields( 'qotdev_move_admin_menu' ); ?>
 
 				<div class="qmam-card qmam-c1">
 					<h2><?php esc_html_e( 'Menu position', 'qot-move-admin-menu' ); ?></h2>
@@ -305,7 +305,7 @@ function qot_move_admin_menu_page() {
 							<th scope="row"><?php esc_html_e( 'Put the menu', 'qot-move-admin-menu' ); ?></th>
 							<td>
 								<div class="qmam-spots">
-									<?php foreach ( qot_move_admin_menu_positions() as $key => $label ) : ?>
+									<?php foreach ( qotdev_move_admin_menu_positions() as $key => $label ) : ?>
 										<label>
 											<span class="qmam-pic qmam-pic-<?php echo esc_attr( $key ); ?>" aria-hidden="true"></span>
 											<span><?php echo esc_html( $label ); ?></span>
@@ -326,7 +326,7 @@ function qot_move_admin_menu_page() {
 							<th scope="row"><?php esc_html_e( 'Show the menu', 'qot-move-admin-menu' ); ?></th>
 							<td>
 								<fieldset class="qmam-starts">
-									<?php foreach ( qot_move_admin_menu_starts() as $key => $label ) : ?>
+									<?php foreach ( qotdev_move_admin_menu_starts() as $key => $label ) : ?>
 										<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[start]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $set['start'], $key ); ?>> <?php echo esc_html( $label ); ?></label><br>
 									<?php endforeach; ?>
 								</fieldset>
@@ -337,7 +337,7 @@ function qot_move_admin_menu_page() {
 				</div>
 
 				<?php submit_button(); ?>
-				<?php qot_move_admin_menu_help_box(); ?>
+				<?php qotdev_move_admin_menu_help_box(); ?>
 			</form>
 
 			<div class="qmam-side qmam-card qmam-preview">
@@ -364,9 +364,9 @@ function qot_move_admin_menu_page() {
  *
  * @return string
  */
-function qot_move_admin_menu_page_js() {
+function qotdev_move_admin_menu_page_js() {
 	$data = array(
-		'name'  => QOT_MAM_OPTION,
+		'name'  => QOTDEV_MAM_OPTION,
 		'items' => array(
 			array( 'dashicons-dashboard', __( 'Dashboard', 'qot-move-admin-menu' ) ),
 			array( 'dashicons-admin-post', __( 'Posts', 'qot-move-admin-menu' ) ),
@@ -389,9 +389,9 @@ function qot_move_admin_menu_page_js() {
 			'collapsed' => __( 'Every page opens with icons only.', 'qot-move-admin-menu' ),
 		),
 	);
-	return 'var qmamData = ' . wp_json_encode( $data ) . ';' . <<<'JS'
+	return 'var qotdevMamData = ' . wp_json_encode( $data ) . ';' . <<<'JS'
 	( function () {
-		var D = qmamData;
+		var D = qotdevMamData;
 		var form = document.getElementById( 'qmam-form' );
 		var mock = document.getElementById( 'qmam-mock' );
 		var menu = document.getElementById( 'qmam-menu' );
@@ -428,7 +428,7 @@ JS;
  * Remove the setting when the plugin is deleted. Each person's own
  * open or collapsed choice belongs to WordPress and stays as it is.
  */
-register_uninstall_hook( __FILE__, 'qot_move_admin_menu_uninstall' );
-function qot_move_admin_menu_uninstall() {
-	delete_option( QOT_MAM_OPTION );
+register_uninstall_hook( __FILE__, 'qotdev_move_admin_menu_uninstall' );
+function qotdev_move_admin_menu_uninstall() {
+	delete_option( QOTDEV_MAM_OPTION );
 }

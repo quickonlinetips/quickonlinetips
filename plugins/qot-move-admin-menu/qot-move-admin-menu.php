@@ -159,7 +159,6 @@ function qotdev_move_admin_menu_css( $position ) {
 				$css .= '#adminmenuwrap{position:relative!important;top:auto!important;float:none;width:100%!important;margin:0}';
 			} else {
 				$css .= '#adminmenuwrap{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;width:100%!important;float:none;margin:0;z-index:9990;box-shadow:0 -2px 6px rgba(0,0,0,.25)}'
-					. '#adminmenu{justify-content:center}'
 					// Room at the end of the page so the bar never covers the last lines or the
 					// footer: more while it shows names (two or three rows), less for one row of icons.
 					. '#wpbody-content{padding-bottom:190px}#wpfooter{margin-bottom:120px}'
@@ -277,7 +276,6 @@ function qotdev_move_admin_menu_page_css() {
 		'.qmam-pos-top .qmam-body,.qmam-pos-bottom .qmam-body{flex-direction:column}' .
 		'.qmam-pos-bottom .qmam-body{flex-direction:column-reverse}' .
 		'.qmam-pos-top .qmam-menu,.qmam-pos-bottom .qmam-menu{width:auto;flex-direction:row;flex-wrap:wrap;padding:0 4px}' .
-		'.qmam-pos-bottom .qmam-menu{justify-content:center}' .
 		'.qmam-pos-top .qmam-item,.qmam-pos-bottom .qmam-item{padding:5px 7px}';
 }
 

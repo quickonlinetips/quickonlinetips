@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOT_STARTER_VERSION', '0.1.0' );
+define( 'QOT_STARTER_VERSION', '0.1.1' );
 
 /**
  * Theme features.

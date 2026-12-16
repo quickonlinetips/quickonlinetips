@@ -5,8 +5,8 @@
  * @package QOT_Starter
  */
 ?>
-		</div><!-- layout -->
-	</div><!-- .container -->
+		</div>
+	</div><!-- layout -->
 </div><!-- #content -->
 
 <footer class="site-footer">

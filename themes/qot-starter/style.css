@@ -99,16 +99,22 @@ Tags: blog, one-column, two-columns, right-sidebar, custom-menu, custom-logo, fe
 .page-header { margin-bottom: var(--qot-space-5); }
 .archive-description { color: var(--qot-text-soft); }
 
-/* Single post/page: title and meta line up with the text column */
-.singular .entry-header,
-.singular .entry-footer,
-.singular .post-navigation,
-.singular .comments-area {
-  max-width: var(--qot-content);
+/* One-column pages: the post text runs full width (so Wide and Full blocks
+   can spread out); everything else lines up with the text column. */
+.layout-single .entry-header,
+.layout-single .entry-footer,
+.layout-single .post-thumbnail,
+.layout-single .page-header,
+.layout-single .post-list,
+.layout-single .pagination,
+.layout-single .post-navigation,
+.layout-single .comments-area,
+.layout-single .no-results,
+.layout-single .error-404 {
+  max-width: min(var(--qot-content), calc(100% - 2 * var(--qot-container-pad, 1rem)));
   margin-left: auto;
   margin-right: auto;
 }
-.has-sidebar.singular .entry-header,
-.has-sidebar.singular .entry-footer,
-.has-sidebar.singular .post-navigation,
-.has-sidebar.singular .comments-area { max-width: none; }
+.layout-single .post-list .entry-header,
+.layout-single .post-list .entry-footer,
+.layout-single .post-list .post-thumbnail { max-width: none; }

@@ -51,5 +51,10 @@
 </header>
 
 <div id="content" class="site-main">
+	<?php if ( qot_starter_has_sidebar() ) : ?>
 	<div class="container">
-		<div class="<?php echo qot_starter_has_sidebar() ? 'layout-sidebar' : 'layout-single'; ?>">
+		<div class="layout-sidebar">
+	<?php else : ?>
+	<div class="layout-single">
+		<div>
+	<?php endif; ?>

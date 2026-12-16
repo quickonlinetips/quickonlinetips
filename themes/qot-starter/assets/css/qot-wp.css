@@ -28,25 +28,27 @@
 }
 
 /* ---------- Post content width + wide/full blocks ----------
-   Put class "entry-content" on the box that holds the_content().
-   Normal blocks get a readable width; Wide and Full blocks break out. */
+   Put class "entry-content" on the box that holds the_content(), and let
+   that box run the full width of the page (no .container around it).
+   Normal blocks get a readable width with side padding on phones;
+   Wide blocks get a wider one; Full blocks fill the whole width. */
 .entry-content > * {
-  max-width: var(--qot-content, 720px);
+  max-width: min(var(--qot-content, 720px), calc(100% - 2 * var(--qot-container-pad, 1rem)));
   margin-left: auto;
   margin-right: auto;
 }
-.entry-content > .alignwide { max-width: var(--qot-wide, 1100px); }
-.entry-content > .alignfull {
-  max-width: none;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+.entry-content > .alignwide { max-width: min(var(--qot-wide, 1100px), calc(100% - 2 * var(--qot-container-pad, 1rem))); }
+.entry-content > .alignfull { max-width: none; width: 100%; margin-left: 0; margin-right: 0; }
+/* Full-width groups and covers: keep their text off the screen edge */
+.entry-content > .alignfull:where(.is-layout-constrained, .is-layout-flow, .wp-block-cover) {
+  padding-left: var(--qot-container-pad, 1rem);
+  padding-right: var(--qot-container-pad, 1rem);
 }
 /* Inside a sidebar layout the column is already narrow: text fills it
    and wide/full blocks stay in it. */
-.has-sidebar .entry-content > * { max-width: 100%; }
-.has-sidebar .entry-content > .alignfull,
-.has-sidebar .entry-content > .alignwide { width: auto; max-width: 100%; margin-left: 0; margin-right: 0; }
+.has-sidebar .entry-content > *,
+.has-sidebar .entry-content > .alignwide,
+.has-sidebar .entry-content > .alignfull { max-width: 100%; width: auto; margin-left: 0; margin-right: 0; }
 .entry-content::after { content: ""; display: table; clear: both; }
 
 /* ---------- Left / right / centre alignment ---------- */
@@ -56,8 +58,8 @@
 .entry-content > .alignleft, .entry-content > .alignright { max-width: min(50%, calc(var(--qot-content, 720px) / 2)); }
 /* keep floats inside the text column on big screens */
 @media (min-width: 900px) {
-  body:not(.has-sidebar) .entry-content > .alignleft { margin-left: max(0px, calc((100% - var(--qot-content, 720px)) / 2)); }
-  body:not(.has-sidebar) .entry-content > .alignright { margin-right: max(0px, calc((100% - var(--qot-content, 720px)) / 2)); }
+  body:not(.has-sidebar) .entry-content > .alignleft { margin-left: max(var(--qot-container-pad, 1rem), calc((100% - var(--qot-content, 720px)) / 2)); }
+  body:not(.has-sidebar) .entry-content > .alignright { margin-right: max(var(--qot-container-pad, 1rem), calc((100% - var(--qot-content, 720px)) / 2)); }
 }
 @media (max-width: 575.98px) {
   .alignleft, .alignright { float: none; margin: 0 auto 1em; }

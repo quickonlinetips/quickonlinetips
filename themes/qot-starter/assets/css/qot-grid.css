@@ -1,0 +1,156 @@
+/*!
+ * qot-grid.css v0.1.0 - 12-column responsive grid + auto card grid
+ * Part of QOT CSS by QuickOnlineTips - MIT licence
+ * Works on its own. Mobile first: everything stacks on phones
+ * until you say otherwise.
+ *
+ * Screen sizes:  sm >= 576px   md >= 768px   lg >= 1024px   xl >= 1280px
+ */
+
+/* ---------- Containers ---------- */
+.container,
+.container-narrow,
+.container-wide {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--qot-container-pad, 1rem);
+  max-width: var(--qot-container, 1200px);
+}
+.container-narrow { max-width: var(--qot-container-narrow, 760px); }
+.container-wide   { max-width: var(--qot-container-wide, 1440px); }
+.container-fluid  { width: 100%; padding-inline: var(--qot-container-pad, 1rem); }
+
+/* ---------- 12-column grid ----------
+   <div class="row">
+     <div class="col-12 col-md-8">Main</div>
+     <div class="col-12 col-md-4">Sidebar</div>
+   </div>
+*/
+.row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--qot-grid-gap, 1.5rem);
+}
+.row > * { grid-column: span 12; min-width: 0; }   /* stack by default */
+.row.gap-0 { gap: 0; }
+.row.gap-sm { gap: calc(var(--qot-grid-gap, 1.5rem) / 2); }
+.row.gap-lg { gap: calc(var(--qot-grid-gap, 1.5rem) * 2); }
+
+.row > .col-1  { grid-column: span 1; }
+.row > .col-2  { grid-column: span 2; }
+.row > .col-3  { grid-column: span 3; }
+.row > .col-4  { grid-column: span 4; }
+.row > .col-5  { grid-column: span 5; }
+.row > .col-6  { grid-column: span 6; }
+.row > .col-7  { grid-column: span 7; }
+.row > .col-8  { grid-column: span 8; }
+.row > .col-9  { grid-column: span 9; }
+.row > .col-10 { grid-column: span 10; }
+.row > .col-11 { grid-column: span 11; }
+.row > .col-12 { grid-column: span 12; }
+
+@media (min-width: 576px) {
+  .row > .col-sm-1  { grid-column: span 1; }
+  .row > .col-sm-2  { grid-column: span 2; }
+  .row > .col-sm-3  { grid-column: span 3; }
+  .row > .col-sm-4  { grid-column: span 4; }
+  .row > .col-sm-5  { grid-column: span 5; }
+  .row > .col-sm-6  { grid-column: span 6; }
+  .row > .col-sm-7  { grid-column: span 7; }
+  .row > .col-sm-8  { grid-column: span 8; }
+  .row > .col-sm-9  { grid-column: span 9; }
+  .row > .col-sm-10 { grid-column: span 10; }
+  .row > .col-sm-11 { grid-column: span 11; }
+  .row > .col-sm-12 { grid-column: span 12; }
+}
+@media (min-width: 768px) {
+  .row > .col-md-1  { grid-column: span 1; }
+  .row > .col-md-2  { grid-column: span 2; }
+  .row > .col-md-3  { grid-column: span 3; }
+  .row > .col-md-4  { grid-column: span 4; }
+  .row > .col-md-5  { grid-column: span 5; }
+  .row > .col-md-6  { grid-column: span 6; }
+  .row > .col-md-7  { grid-column: span 7; }
+  .row > .col-md-8  { grid-column: span 8; }
+  .row > .col-md-9  { grid-column: span 9; }
+  .row > .col-md-10 { grid-column: span 10; }
+  .row > .col-md-11 { grid-column: span 11; }
+  .row > .col-md-12 { grid-column: span 12; }
+}
+@media (min-width: 1024px) {
+  .row > .col-lg-1  { grid-column: span 1; }
+  .row > .col-lg-2  { grid-column: span 2; }
+  .row > .col-lg-3  { grid-column: span 3; }
+  .row > .col-lg-4  { grid-column: span 4; }
+  .row > .col-lg-5  { grid-column: span 5; }
+  .row > .col-lg-6  { grid-column: span 6; }
+  .row > .col-lg-7  { grid-column: span 7; }
+  .row > .col-lg-8  { grid-column: span 8; }
+  .row > .col-lg-9  { grid-column: span 9; }
+  .row > .col-lg-10 { grid-column: span 10; }
+  .row > .col-lg-11 { grid-column: span 11; }
+  .row > .col-lg-12 { grid-column: span 12; }
+}
+@media (min-width: 1280px) {
+  .row > .col-xl-1  { grid-column: span 1; }
+  .row > .col-xl-2  { grid-column: span 2; }
+  .row > .col-xl-3  { grid-column: span 3; }
+  .row > .col-xl-4  { grid-column: span 4; }
+  .row > .col-xl-6  { grid-column: span 6; }
+  .row > .col-xl-8  { grid-column: span 8; }
+  .row > .col-xl-9  { grid-column: span 9; }
+  .row > .col-xl-12 { grid-column: span 12; }
+}
+
+/* ---------- Equal columns, no maths ----------
+   <div class="cols cols-md-3"> ...three equal boxes from tablet up... </div>
+*/
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qot-grid-gap, 1.5rem);
+}
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 576px) {
+  .cols-sm-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-sm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .cols-md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-md-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-md-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .cols-lg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-lg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-lg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cols-lg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cols-lg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ---------- Auto card grid: fits as many as there is room for ----------
+   <div class="grid-auto"> ...cards... </div>
+   Change the smallest card width with style="--qot-card-min: 12rem"
+*/
+.grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--qot-card-min, 16rem), 100%), 1fr));
+  gap: var(--qot-grid-gap, 1.5rem);
+}
+
+/* ---------- Content + sidebar layout ----------
+   <div class="layout-sidebar"><main>...</main><aside>...</aside></div>
+   Sidebar goes beside the content from md up; add .sidebar-left to swap.
+*/
+.layout-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--qot-grid-gap, 1.5rem) * 1.5);
+}
+@media (min-width: 900px) {
+  .layout-sidebar { grid-template-columns: minmax(0, 1fr) var(--qot-sidebar, 300px); }
+  .layout-sidebar.sidebar-left { grid-template-columns: var(--qot-sidebar, 300px) minmax(0, 1fr); }
+  .layout-sidebar.sidebar-left > :first-child { order: 2; }
+}

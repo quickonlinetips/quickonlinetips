@@ -1,0 +1,114 @@
+/*
+Theme Name: QOT Starter
+Theme URI: https://github.com/quickonlinetips/quickonlinetips/tree/main/themes/qot-starter
+Author: QuickOnlineTips
+Author URI: https://www.quickonlinetips.com/
+Description: A clean, fast starter theme that works out of the box. Built on the four small QOT CSS files (qot-base, qot-grid, qot-space and qot-wp) with no JavaScript, automatic light and dark mode, and full block editor support. Add your own touches in this file.
+Version: 0.1.0
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: qot-starter
+Tags: blog, one-column, two-columns, right-sidebar, custom-menu, custom-logo, featured-images, sticky-post, threaded-comments, translation-ready, wide-blocks, block-styles, editor-style, accessibility-ready
+*/
+
+/* ==========================================================
+   YOUR STYLES GO HERE
+   The theme's look comes from assets/css/qot.min.css.
+   Change colours, fonts and widths by overriding the settings, e.g.
+
+   :root {
+     --qot-accent: #e4572e;
+     --qot-link: #c2410c;
+     --qot-font: Georgia, serif;
+     --qot-content: 680px;
+   }
+   ========================================================== */
+
+
+/* ---------- Theme layout (small, only what the templates need) ---------- */
+.site-header {
+  border-bottom: 1px solid var(--qot-border);
+  padding-block: var(--qot-space-3);
+}
+.site-header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--qot-space-3); }
+.site-branding { display: flex; align-items: center; gap: var(--qot-space-3); }
+.site-title { font-size: 1.35rem; font-weight: 800; margin: 0; line-height: 1.2; }
+.site-title a { color: var(--qot-text); text-decoration: none; }
+.site-description { margin: 0; font-size: .9rem; color: var(--qot-text-soft); }
+.custom-logo { max-height: 56px; width: auto; }
+
+/* Menu: a row on desktop, a tap-to-open panel on phones.
+   Uses the browser's built-in popover, so no JavaScript is needed. */
+.menu-toggle { display: none; }
+.main-navigation .menu { display: flex; flex-wrap: wrap; gap: var(--qot-space-1); }
+.main-navigation .menu a { color: var(--qot-text); border-radius: var(--qot-radius); }
+.main-navigation .menu a:hover { background: var(--qot-bg-soft); }
+.main-navigation li { position: relative; }
+.main-navigation .sub-menu {
+  display: none; position: absolute; z-index: 50; min-width: 200px;
+  background: var(--qot-bg); border: 1px solid var(--qot-border);
+  border-radius: var(--qot-radius); padding: var(--qot-space-1);
+}
+.main-navigation li:hover > .sub-menu,
+.main-navigation li:focus-within > .sub-menu { display: block; }
+.main-navigation .sub-menu .sub-menu { left: 100%; top: 0; }
+
+@media (min-width: 768px) {
+  /* desktop: the popover box is just a normal, always-visible box */
+  .menu-wrap[popover] {
+    display: block; position: static; inset: auto; margin: 0; padding: 0;
+    width: auto; height: auto; overflow: visible; border: 0; background: none; color: inherit;
+  }
+}
+@media (max-width: 767.98px) {
+  .menu-toggle {
+    display: inline-flex; align-items: center; gap: .5em;
+    background: transparent; color: var(--qot-text); border: 1px solid var(--qot-border);
+  }
+  .menu-toggle::before { content: "\2630"; }
+  .menu-wrap[popover] {
+    position: fixed; inset: 0 0 auto auto; margin: 0; width: min(85vw, 320px); height: 100dvh;
+    overflow-y: auto; padding: var(--qot-space-6) var(--qot-space-3) var(--qot-space-3);
+    background: var(--qot-bg); color: var(--qot-text); border: 0; border-left: 1px solid var(--qot-border);
+  }
+  .menu-wrap::backdrop { background: rgb(0 0 0 / .4); }
+  .menu-close { position: absolute; top: var(--qot-space-3); right: var(--qot-space-3); background: transparent; color: var(--qot-text); border: 1px solid var(--qot-border); }
+  .main-navigation .menu { flex-direction: column; }
+  .main-navigation .sub-menu { display: block; position: static; border: 0; padding: 0 0 0 var(--qot-space-3); }
+}
+@media (min-width: 768px) { .menu-close { display: none; } }
+
+.site-main { padding-block: var(--qot-space-5); }
+.site-footer {
+  border-top: 1px solid var(--qot-border);
+  padding-block: var(--qot-space-5);
+  font-size: .9rem;
+  color: var(--qot-text-soft);
+}
+.site-footer a { color: inherit; }
+
+/* Post lists */
+.post-list > article { padding-bottom: var(--qot-space-5); margin-bottom: var(--qot-space-5); border-bottom: 1px solid var(--qot-border); }
+.post-list > article:last-child { border-bottom: 0; }
+.entry-header { margin-bottom: var(--qot-space-4); }
+.entry-header .entry-title { margin-bottom: var(--qot-space-2); }
+.post-thumbnail { display: block; margin-bottom: var(--qot-space-4); }
+.page-header { margin-bottom: var(--qot-space-5); }
+.archive-description { color: var(--qot-text-soft); }
+
+/* Single post/page: title and meta line up with the text column */
+.singular .entry-header,
+.singular .entry-footer,
+.singular .post-navigation,
+.singular .comments-area {
+  max-width: var(--qot-content);
+  margin-left: auto;
+  margin-right: auto;
+}
+.has-sidebar.singular .entry-header,
+.has-sidebar.singular .entry-footer,
+.has-sidebar.singular .post-navigation,
+.has-sidebar.singular .comments-area { max-width: none; }

@@ -142,11 +142,19 @@
 .search-form { display: flex; gap: .5rem; }
 .search-form label { flex: 1; margin: 0; }
 .wp-block-search__inside-wrapper { display: flex; gap: .5rem; }
+.wp-block-search__button {
+  background: var(--qot-accent, #1a5fd6); color: var(--qot-accent-text, #fff);
+  border: 1px solid var(--qot-accent, #1a5fd6); border-radius: var(--qot-radius, 6px); margin-left: 0;
+}
+.wp-block-search__input { border-radius: var(--qot-radius, 6px); }
 .wp-calendar-table { width: 100%; text-align: center; }
 
 /* ---------- Comments ---------- */
 .comment-list, .comment-list .children { list-style: none; padding: 0; }
-.comment-list .children { margin-left: 1.5em; padding-left: 1em; border-left: 2px solid var(--qot-border, #d8dce1); }
+.comment-list .children { margin-left: 1em; padding-left: 1em; border-left: 2px solid var(--qot-border, #d8dce1); }
+/* deep threads: stop stepping in after 4 levels so replies stay readable */
+.comment-list .children .children .children .children { margin-left: 0; padding-left: .75em; }
+@media (max-width: 575.98px) { .comment-list .children { margin-left: .25em; padding-left: .75em; } }
 .comment-body { padding: 1em 0; border-bottom: 1px solid var(--qot-border, #d8dce1); }
 .comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .9em; margin-bottom: .5em; }
 .comment-author .avatar { display: inline-block; vertical-align: middle; border-radius: 50%; margin-right: .5em; }

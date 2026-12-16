@@ -3,7 +3,7 @@ Contributors: quickonlinetips
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ Remove all widgets from the Sidebar area, or add: add_filter( 'qot_starter_has_s
 Add data-theme="light" to the html tag in a child theme, or set the dark colours to match the light ones.
 
 == Changelog ==
+
+= 0.1.2 =
+* Page-list menu (before a menu is set) opens as dropdowns; search block button matches the theme; deep comment threads stay readable; room for two-digit list numbers.
 
 = 0.1.1 =
 * Wide and Full blocks work without sideways scrolling; full-width sections keep text off the screen edges.

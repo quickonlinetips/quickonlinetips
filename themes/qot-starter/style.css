@@ -4,7 +4,7 @@ Theme URI: https://github.com/quickonlinetips/quickonlinetips/tree/main/themes/q
 Author: QuickOnlineTips
 Author URI: https://www.quickonlinetips.com/
 Description: A clean, fast starter theme that works out of the box. Built on the four small QOT CSS files (qot-base, qot-grid, qot-space and qot-wp) with no JavaScript, automatic light and dark mode, and full block editor support. Add your own touches in this file.
-Version: 0.1.1
+Version: 0.1.2
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -43,18 +43,20 @@ Tags: blog, one-column, two-columns, right-sidebar, custom-menu, custom-logo, fe
 /* Menu: a row on desktop, a tap-to-open panel on phones.
    Uses the browser's built-in popover, so no JavaScript is needed. */
 .menu-toggle { display: none; }
-.main-navigation .menu { display: flex; flex-wrap: wrap; gap: var(--qot-space-1); }
+.main-navigation .menu { display: flex; flex-wrap: wrap; gap: var(--qot-space-1); list-style: none; margin: 0; padding: 0; }
+.main-navigation :is(.sub-menu, .children) { list-style: none; margin: 0; }
 .main-navigation .menu a { color: var(--qot-text); border-radius: var(--qot-radius); }
 .main-navigation .menu a:hover { background: var(--qot-bg-soft); }
 .main-navigation li { position: relative; }
-.main-navigation .sub-menu {
+.main-navigation .sub-menu,
+.main-navigation .children {
   display: none; position: absolute; z-index: 50; min-width: 200px;
   background: var(--qot-bg); border: 1px solid var(--qot-border);
   border-radius: var(--qot-radius); padding: var(--qot-space-1);
 }
-.main-navigation li:hover > .sub-menu,
-.main-navigation li:focus-within > .sub-menu { display: block; }
-.main-navigation .sub-menu .sub-menu { left: 100%; top: 0; }
+.main-navigation li:hover > :is(.sub-menu, .children),
+.main-navigation li:focus-within > :is(.sub-menu, .children) { display: block; }
+.main-navigation :is(.sub-menu, .children) :is(.sub-menu, .children) { left: 100%; top: 0; }
 
 @media (min-width: 768px) {
   /* desktop: the popover box is just a normal, always-visible box */
@@ -77,7 +79,7 @@ Tags: blog, one-column, two-columns, right-sidebar, custom-menu, custom-logo, fe
   .menu-wrap::backdrop { background: rgb(0 0 0 / .4); }
   .menu-close { position: absolute; top: var(--qot-space-3); right: var(--qot-space-3); background: transparent; color: var(--qot-text); border: 1px solid var(--qot-border); }
   .main-navigation .menu { flex-direction: column; }
-  .main-navigation .sub-menu { display: block; position: static; border: 0; padding: 0 0 0 var(--qot-space-3); }
+  .main-navigation :is(.sub-menu, .children) { display: block; position: static; border: 0; padding: 0 0 0 var(--qot-space-3); }
 }
 @media (min-width: 768px) { .menu-close { display: none; } }
 

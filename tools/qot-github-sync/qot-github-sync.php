@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       QOT GitHub Sync
  * Description:       Pull the latest QuickOnlineTips plugins and themes from GitHub with one click, and preview each plugin's readme.txt the way WordPress.org will show it. Reads the public repo and, with a GitHub token, a private repo for work in progress. For test sites only.
- * Version:           1.4
+ * Version:           1.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
@@ -618,6 +618,83 @@ add_filter(
 );
 
 /**
+ * What we are doing with each work-in-progress item on this site.
+ *
+ * @return array<string, string> "kind/name" => working or ready.
+ */
+function qot_sync_marks() {
+	$marks = get_option( 'qot_sync_marks', array() );
+	return is_array( $marks ) ? $marks : array();
+}
+
+/**
+ * One row of the Sync page.
+ *
+ * @param string $kind     plugins, themes or tools.
+ * @param string $name     Folder name.
+ * @param array  $snapshot Snapshot that holds it.
+ * @param string $mark     For private items: '', working or ready. Null for released items.
+ * @return bool True when GitHub has an update for it.
+ */
+function qot_sync_row( $kind, $name, $snapshot, $mark = null ) {
+	$installed = is_dir( qot_sync_base( $kind ) . '/' . $name );
+	$title     = $name;
+	$state     = 'Not on this site';
+	$version   = '';
+	$main      = '';
+	if ( $installed && 'themes' === $kind ) {
+		$theme   = wp_get_theme( $name );
+		$title   = $theme->exists() ? $theme->get( 'Name' ) : $name;
+		$version = (string) $theme->get( 'Version' );
+		$state   = 'Version ' . $version . ( get_stylesheet() === $name ? ', active' : '' );
+	} elseif ( $installed ) {
+		$main = qot_sync_main_file( $name );
+		if ( $main ) {
+			$data    = get_plugin_data( WP_PLUGIN_DIR . '/' . $main, false, false );
+			$title   = $data['Name'];
+			$version = (string) $data['Version'];
+			$state   = 'Version ' . $version . ( is_plugin_active( $main ) ? ', active' : ', inactive' );
+		}
+	}
+	$update     = $installed && qot_sync_has_update( $kind, $name, $snapshot );
+	$latest     = ( $update && ( $main || 'themes' === $kind ) ) ? qot_sync_remote_version( $kind, $name, $main, $snapshot ) : '';
+	$has_readme = 'plugins' === $kind && isset( $snapshot['files'][ 'plugins/' . $name . '/readme.txt' ] );
+	$key        = $kind . '/' . $name;
+	?>
+	<tr<?php echo $update ? ' class="qot-sync-update"' : ''; ?>>
+		<?php if ( null !== $mark ) : ?>
+			<td class="qot-sync-mark">
+				<button type="submit" class="qot-sync-heart<?php echo 'working' === $mark ? ' is-on' : ''; ?>" name="qot_sync_mark" value="<?php echo esc_attr( 'working|' . $key ); ?>" title="<?php echo esc_attr( 'working' === $mark ? 'Working on this. Click to stop.' : 'Mark as working on this' ); ?>" aria-pressed="<?php echo 'working' === $mark ? 'true' : 'false'; ?>"><span class="dashicons dashicons-heart"></span><span class="screen-reader-text">Working on this</span></button>
+			</td>
+		<?php endif; ?>
+		<td><strong><?php echo esc_html( $title ); ?></strong><br><code><?php echo esc_html( $key ); ?></code></td>
+		<td>
+			<?php echo esc_html( $state ); ?>
+			<?php if ( $update ) : ?>
+				<br><span class="qot-sync-badge"><?php echo esc_html( ( $latest && $latest !== $version ) ? 'Update available: version ' . $latest : 'Update available: newer changes' ); ?></span>
+			<?php elseif ( $installed ) : ?>
+				<br><span class="qot-sync-ok">Up to date</span>
+			<?php endif; ?>
+		</td>
+		<?php if ( null !== $mark ) : ?>
+			<td class="qot-sync-ready-cell">
+				<button type="submit" class="qot-sync-ready<?php echo 'ready' === $mark ? ' is-on' : ''; ?>" name="qot_sync_mark" value="<?php echo esc_attr( 'ready|' . $key ); ?>" aria-pressed="<?php echo 'ready' === $mark ? 'true' : 'false'; ?>"><span class="dashicons dashicons-<?php echo 'ready' === $mark ? 'yes-alt' : 'marker'; ?>"></span> Ready for release</button>
+			</td>
+		<?php endif; ?>
+		<td style="text-align:right;white-space:nowrap">
+			<?php if ( $has_readme ) : ?>
+				<a class="button" href="<?php echo esc_url( qot_readme_url( $name ) ); ?>">Readme</a>
+			<?php endif; ?>
+			<button type="submit" class="button<?php echo ( $update || ! $installed ) ? ' button-primary' : ''; ?>" name="qot_sync_pull" value="<?php echo esc_attr( $kind . '|' . $name ); ?>">
+				<?php echo esc_html( $installed ? ( $update ? 'Update' : 'Pull again' ) : 'Install from GitHub' ); ?>
+			</button>
+		</td>
+	</tr>
+	<?php
+	return $update;
+}
+
+/**
  * Tools > QOT GitHub Sync: a Pull button for each plugin and theme on GitHub.
  */
 function qot_sync_page() {
@@ -652,6 +729,18 @@ function qot_sync_page() {
 		$branch = '' !== $branch ? $branch : 'main';
 		update_option( 'qot_sync_branch', $branch, false );
 
+		// Heart or Ready pressed: "working|kind/name" or "ready|kind/name". Pressing it again clears it.
+		$mark = isset( $_POST['qot_sync_mark'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['qot_sync_mark'] ) ), 2 ) : array();
+		if ( 2 === count( $mark ) && in_array( $mark[0], array( 'working', 'ready' ), true ) && preg_match( '#^(plugins|themes|tools)/[a-z0-9._-]+$#i', $mark[1] ) ) {
+			$marks = qot_sync_marks();
+			if ( isset( $marks[ $mark[1] ] ) && $marks[ $mark[1] ] === $mark[0] ) {
+				unset( $marks[ $mark[1] ] );
+			} else {
+				$marks[ $mark[1] ] = $mark[0];
+			}
+			update_option( 'qot_sync_marks', $marks, false );
+		}
+
 		// The button pressed says what to pull, as "kind|name".
 		$pull = isset( $_POST['qot_sync_pull'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['qot_sync_pull'] ) ), 2 ) : array();
 		if ( 2 === count( $pull ) ) {
@@ -667,28 +756,50 @@ function qot_sync_page() {
 		'tools'   => 'Tools',
 	);
 
-	// Every item, with the snapshot it comes from (public repo first).
-	$items = array(
+	// Released items (public repo), by kind.
+	$released = array(
 		'plugins' => array(),
 		'themes'  => array(),
 		'tools'   => array(),
 	);
+	// Work in progress (private repo), grouped by what we are doing with it.
+	$marks    = qot_sync_marks();
+	$progress = array(
+		'working' => array(),
+		'ready'   => array(),
+		''        => array(),
+	);
+	$seen     = array();
 	foreach ( $snapshots as $snap ) {
 		if ( is_wp_error( $snap ) ) {
 			continue;
 		}
+		$public = QOT_SYNC_REPO === $snap['repo'];
 		foreach ( qot_sync_items( $snap ) as $kind => $names ) {
 			foreach ( $names as $name ) {
-				if ( ! isset( $items[ $kind ][ $name ] ) ) {
-					$items[ $kind ][ $name ] = $snap;
+				$key = $kind . '/' . $name;
+				if ( isset( $seen[ $key ] ) ) {
+					continue; // Already listed from the public repo.
+				}
+				$seen[ $key ] = true;
+				if ( $public ) {
+					$released[ $kind ][ $name ] = $snap;
+				} else {
+					$mark                        = isset( $marks[ $key ] ) ? $marks[ $key ] : '';
+					$progress[ $mark ][ $key ] = array( $kind, $name, $snap );
 				}
 			}
 		}
 	}
-	foreach ( $items as $kind => $list ) {
+	foreach ( $progress as $group => $list ) {
 		ksort( $list );
-		$items[ $kind ] = $list;
+		$progress[ $group ] = $list;
 	}
+	$groups = array(
+		'working' => array( 'Working on', 'The ones we are working on now. Click the heart on any row to add it here, and again to take it off.' ),
+		'ready'   => array( 'Ready for release', 'Done and waiting to go to WordPress.org. When one is released, move its folder to the public repo.' ),
+		''        => array( 'Other work in progress', '' ),
+	);
 
 	$private     = qot_sync_private_repo();
 	$token       = qot_sync_token();
@@ -696,7 +807,7 @@ function qot_sync_page() {
 	?>
 	<div class="wrap">
 		<h1>QOT GitHub Sync</h1>
-		<p>Pull the latest version of a plugin or theme straight from GitHub: released work from <a href="<?php echo esc_url( 'https://github.com/' . QOT_SYNC_REPO ); ?>" target="_blank" rel="noopener"><?php echo esc_html( QOT_SYNC_REPO ); ?></a><?php if ( $private ) : ?>, work in progress from <a href="<?php echo esc_url( 'https://github.com/' . $private ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $private ); ?></a> (private)<?php endif; ?>. It replaces the copy on this site and keeps your settings. For test sites only.</p>
+		<p>Pull the latest version of a plugin or theme straight from GitHub. It replaces the copy on this site and keeps your settings. For test sites only.</p>
 
 		<?php if ( $notice ) : ?>
 			<div class="notice notice-<?php echo esc_attr( $notice[0] ); ?>"><p><?php echo esc_html( $notice[1] ); ?></p></div>
@@ -704,9 +815,24 @@ function qot_sync_page() {
 
 		<style>
 			.qot-sync-badge { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:3px; background:#fcf0e1; color:#8a4b00; font-weight:600; }
-			.qot-sync-private { display:inline-block; margin-left:6px; padding:0 7px; border-radius:3px; background:#f5f0fc; color:#5b3a8c; font-size:11px; font-weight:600; vertical-align:middle; }
 			.qot-sync-ok { color:#00703c; }
 			.qot-sync-update td:first-child { box-shadow:inset 3px 0 0 #dba617; }
+			.qot-sync-table { max-width:960px; }
+			.qot-sync-section { margin:28px 0 4px; padding:10px 14px; border-radius:4px; font-size:1.3em; }
+			.qot-sync-section small { display:block; margin-top:3px; font-size:13px; font-weight:400; color:#50575e; }
+			.qot-sync-released { background:#edfaef; }
+			.qot-sync-progress { background:#f5f0fc; }
+			.qot-sync-group { margin:16px 0 6px; font-size:1.05em; }
+			.qot-sync-group .count { color:#646970; font-weight:400; }
+			.qot-sync-hint { margin:0 0 8px; color:#646970; }
+			.qot-sync-mark { width:34px; padding-right:0 !important; }
+			.qot-sync-heart { border:0; background:none; padding:4px; cursor:pointer; color:#c3c4c7; border-radius:50%; }
+			.qot-sync-heart:hover { color:#d63638; background:#fcf0f1; }
+			.qot-sync-heart.is-on { color:#d63638; }
+			.qot-sync-ready { border:1px solid #c3c4c7; background:#fff; border-radius:4px; padding:3px 9px; cursor:pointer; color:#50575e; white-space:nowrap; }
+			.qot-sync-ready .dashicons { font-size:17px; width:17px; height:17px; vertical-align:-4px; }
+			.qot-sync-ready:hover { border-color:#00a32a; color:#00703c; }
+			.qot-sync-ready.is-on { background:#edfaef; border-color:#00a32a; color:#00703c; font-weight:600; }
 		</style>
 
 		<form method="post">
@@ -724,7 +850,7 @@ function qot_sync_page() {
 					?>
 					<div class="notice notice-error inline"><p><strong><?php echo esc_html( $repo ); ?>:</strong> <?php echo esc_html( $snap->get_error_message() ); ?></p></div>
 				<?php else : $ok = true; ?>
-					<p class="description">Latest change in <?php echo esc_html( $repo ); ?>: <strong><?php echo esc_html( $snap['message'] ); ?></strong> (<?php echo esc_html( substr( $snap['sha'], 0, 7 ) ); ?>)</p>
+					<p class="description">Latest change in <a href="<?php echo esc_url( 'https://github.com/' . $repo ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $repo ); ?></a>: <strong><?php echo esc_html( $snap['message'] ); ?></strong> (<?php echo esc_html( substr( $snap['sha'], 0, 7 ) ); ?>)</p>
 					<?php
 				endif;
 			endforeach;
@@ -734,68 +860,55 @@ function qot_sync_page() {
 				<p><button type="submit" class="button">Try again</button></p>
 			<?php else : ?>
 				<?php $updates = 0; ?>
-				<?php foreach ( $items as $kind => $list ) : ?>
+
+				<?php if ( array_filter( $progress ) ) : ?>
+					<h2 class="qot-sync-section qot-sync-progress">Work in progress <small>From the private repo <?php echo esc_html( $private ); ?>. Only you can see these.</small></h2>
+					<?php foreach ( $groups as $group => $info ) : ?>
+						<?php
+						$list = $progress[ $group ];
+						if ( ! $list && '' === $group ) {
+							continue;
+						}
+						?>
+						<h3 class="qot-sync-group"><?php echo esc_html( $info[0] ); ?> <span class="count">(<?php echo (int) count( $list ); ?>)</span></h3>
+						<?php if ( $info[1] ) : ?>
+							<p class="qot-sync-hint"><?php echo esc_html( $info[1] ); ?></p>
+						<?php endif; ?>
+						<?php if ( $list ) : ?>
+							<table class="widefat striped qot-sync-table"><tbody>
+							<?php
+							foreach ( $list as $item ) {
+								if ( qot_sync_row( $item[0], $item[1], $item[2], $group ) ) {
+									++$updates;
+								}
+							}
+							?>
+							</tbody></table>
+						<?php endif; ?>
+					<?php endforeach; ?>
+				<?php endif; ?>
+
+				<h2 class="qot-sync-section qot-sync-released">Released <small>From the public repo <?php echo esc_html( QOT_SYNC_REPO ); ?>: live on WordPress.org, plus our tools.</small></h2>
+				<?php foreach ( $released as $kind => $list ) : ?>
 					<?php
 					if ( ! $list ) {
 						continue;
 					}
 					?>
-					<h2><?php echo esc_html( $labels[ $kind ] ); ?></h2>
-					<table class="widefat striped" style="max-width:860px">
-						<tbody>
-						<?php
-						foreach ( $list as $name => $snapshot ) :
-							$installed = is_dir( qot_sync_base( $kind ) . '/' . $name );
-							$title     = $name;
-							$state     = 'Not on this site';
-							$version   = '';
-							$main      = '';
-							if ( $installed && 'themes' === $kind ) {
-								$theme   = wp_get_theme( $name );
-								$title   = $theme->exists() ? $theme->get( 'Name' ) : $name;
-								$version = (string) $theme->get( 'Version' );
-								$state   = 'Version ' . $version . ( get_stylesheet() === $name ? ', active' : '' );
-							} elseif ( $installed ) {
-								$main = qot_sync_main_file( $name );
-								if ( $main ) {
-									$data    = get_plugin_data( WP_PLUGIN_DIR . '/' . $main, false, false );
-									$title   = $data['Name'];
-									$version = (string) $data['Version'];
-									$state   = 'Version ' . $version . ( is_plugin_active( $main ) ? ', active' : ', inactive' );
-								}
-							}
-							$update = $installed && qot_sync_has_update( $kind, $name, $snapshot );
-							$latest = ( $update && ( $main || 'themes' === $kind ) ) ? qot_sync_remote_version( $kind, $name, $main, $snapshot ) : '';
-							if ( $update ) {
-								++$updates;
-							}
-							$has_readme = 'plugins' === $kind && isset( $snapshot['files'][ 'plugins/' . $name . '/readme.txt' ] );
-							?>
-							<tr<?php echo $update ? ' class="qot-sync-update"' : ''; ?>>
-								<td><strong><?php echo esc_html( $title ); ?></strong><?php echo QOT_SYNC_REPO !== $snapshot['repo'] ? '<span class="qot-sync-private">Private</span>' : ''; ?><br><code><?php echo esc_html( $kind . '/' . $name ); ?></code></td>
-								<td>
-									<?php echo esc_html( $state ); ?>
-									<?php if ( $update ) : ?>
-										<br><span class="qot-sync-badge"><?php echo esc_html( ( $latest && $latest !== $version ) ? 'Update available: version ' . $latest : 'Update available: newer changes' ); ?></span>
-									<?php elseif ( $installed ) : ?>
-										<br><span class="qot-sync-ok">Up to date</span>
-									<?php endif; ?>
-								</td>
-								<td style="text-align:right;white-space:nowrap">
-									<?php if ( $has_readme ) : ?>
-										<a class="button" href="<?php echo esc_url( qot_readme_url( $name ) ); ?>">Readme</a>
-									<?php endif; ?>
-									<button type="submit" class="button<?php echo ( $update || ! $installed ) ? ' button-primary' : ''; ?>" name="qot_sync_pull" value="<?php echo esc_attr( $kind . '|' . $name ); ?>">
-										<?php echo esc_html( $installed ? ( $update ? 'Update' : 'Pull again' ) : 'Install from GitHub' ); ?>
-									</button>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-						</tbody>
-					</table>
+					<h3 class="qot-sync-group"><?php echo esc_html( $labels[ $kind ] ); ?> <span class="count">(<?php echo (int) count( $list ); ?>)</span></h3>
+					<table class="widefat striped qot-sync-table"><tbody>
+					<?php
+					foreach ( $list as $name => $snap ) {
+						if ( qot_sync_row( $kind, $name, $snap ) ) {
+							++$updates;
+						}
+					}
+					?>
+					</tbody></table>
 				<?php endforeach; ?>
+
 				<p style="margin-top:16px"><strong><?php echo esc_html( $updates ? $updates . ( 1 === $updates ? ' update' : ' updates' ) . ' available.' : 'Everything on this site matches GitHub.' ); ?></strong></p>
-				<p class="description"><strong>Update available</strong> means at least one file differs from GitHub, even if the version number is the same. Plugins are activated after pulling. Themes are not: activate them in Appearance &gt; Themes. Plugin banners, icons and screenshots are skipped, since the site doesn't need them. <strong>Readme</strong> shows how a plugin's page will look on WordPress.org. <strong>Private</strong> marks work in progress from the private repo.</p>
+				<p class="description"><strong>Update available</strong> means at least one file differs from GitHub, even if the version number is the same. Plugins are activated after pulling. Themes are not: activate them in Appearance &gt; Themes. Plugin banners, icons and screenshots are skipped, since the site doesn't need them. <strong>Readme</strong> shows how a plugin's page will look on WordPress.org. The heart and <strong>Ready for release</strong> marks are saved on this site only.</p>
 			<?php endif; ?>
 		</form>
 

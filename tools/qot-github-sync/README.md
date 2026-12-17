@@ -27,9 +27,19 @@ To read the private repo, the site needs a GitHub token. At the bottom of **Tool
 2. Paste a **fine-grained** GitHub token with access to **only that repo** and **Contents: Read-only**. Make it on GitHub under Settings > Developer settings > Personal access tokens > Fine-grained tokens.
 3. Click **Save private repo settings**.
 
-Rows from the private repo get a purple **Private** tag. When a folder is in both repos, the public one is used. The token also lifts GitHub's limit from 60 to 5,000 reads an hour, so "too many requests" stops happening. The token can also go in `wp-config.php` as `define( 'QOT_SYNC_TOKEN', '...' );`.
+The page shows two parts: **Work in progress** (from the private repo) at the top and **Released** (from this repo) below. When a folder is in both repos, the public one is used. The token also lifts GitHub's limit from 60 to 5,000 reads an hour, so "too many requests" stops happening. The token can also go in `wp-config.php` as `define( 'QOT_SYNC_TOKEN', '...' );`.
 
 When a plugin is released, move its folder from the private repo to this one in the same step, so it is only in one place.
+
+## Keeping track of work in progress
+
+Each work-in-progress row has a **heart** and a **Ready for release** button:
+
+- Click the heart on the ones you're working on now. They move to the **Working on** list at the top.
+- Click **Ready for release** when one is done. It moves to the **Ready for release** list.
+- Click either again to take the mark off.
+
+The marks are saved on the site where you click them, not on GitHub.
 
 ## Installing it
 

@@ -1,3 +1,0 @@
-/* Editor only: lets the block editor match the site. */
-.editor-styles-wrapper { padding: 1rem 1.5rem; }
-.editor-styles-wrapper .wp-block-post-title { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem); }

@@ -667,8 +667,8 @@ function qot_sync_row( $kind, $name, $snapshot, $mark = null ) {
 				<button type="submit" class="qot-sync-heart<?php echo 'working' === $mark ? ' is-on' : ''; ?>" name="qot_sync_mark" value="<?php echo esc_attr( 'working|' . $key ); ?>" title="<?php echo esc_attr( 'working' === $mark ? 'Working on this. Click to stop.' : 'Mark as working on this' ); ?>" aria-pressed="<?php echo 'working' === $mark ? 'true' : 'false'; ?>"><span class="dashicons dashicons-heart"></span><span class="screen-reader-text">Working on this</span></button>
 			</td>
 		<?php endif; ?>
-		<td><strong><?php echo esc_html( $title ); ?></strong><br><code><?php echo esc_html( $key ); ?></code></td>
-		<td>
+		<td class="qot-sync-name"><strong><?php echo esc_html( $title ); ?></strong><br><code><?php echo esc_html( $key ); ?></code></td>
+		<td class="qot-sync-state">
 			<?php echo esc_html( $state ); ?>
 			<?php if ( $update ) : ?>
 				<br><span class="qot-sync-badge"><?php echo esc_html( ( $latest && $latest !== $version ) ? 'Update available: version ' . $latest : 'Update available: newer changes' ); ?></span>
@@ -681,7 +681,7 @@ function qot_sync_row( $kind, $name, $snapshot, $mark = null ) {
 				<button type="submit" class="qot-sync-ready<?php echo 'ready' === $mark ? ' is-on' : ''; ?>" name="qot_sync_mark" value="<?php echo esc_attr( 'ready|' . $key ); ?>" aria-pressed="<?php echo 'ready' === $mark ? 'true' : 'false'; ?>"><span class="dashicons dashicons-<?php echo 'ready' === $mark ? 'yes-alt' : 'marker'; ?>"></span> Ready for release</button>
 			</td>
 		<?php endif; ?>
-		<td style="text-align:right;white-space:nowrap">
+		<td class="qot-sync-actions">
 			<?php if ( $has_readme ) : ?>
 				<a class="button" href="<?php echo esc_url( qot_readme_url( $name ) ); ?>">Readme</a>
 			<?php endif; ?>
@@ -817,7 +817,12 @@ function qot_sync_page() {
 			.qot-sync-badge { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:3px; background:#fcf0e1; color:#8a4b00; font-weight:600; }
 			.qot-sync-ok { color:#00703c; }
 			.qot-sync-update td:first-child { box-shadow:inset 3px 0 0 #dba617; }
-			.qot-sync-table { max-width:960px; }
+			.qot-sync-table { max-width:960px; table-layout:fixed; }
+			.qot-sync-table td { vertical-align:middle; }
+			.qot-sync-name { width:auto; overflow-wrap:anywhere; }
+			.qot-sync-state { width:26%; }
+			.qot-sync-ready-cell { width:160px; }
+			.qot-sync-actions { width:230px; text-align:right; white-space:nowrap; }
 			.qot-sync-section { margin:28px 0 4px; padding:10px 14px; border-radius:4px; font-size:1.3em; }
 			.qot-sync-section small { display:block; margin-top:3px; font-size:13px; font-weight:400; color:#50575e; }
 			.qot-sync-released { background:#edfaef; }

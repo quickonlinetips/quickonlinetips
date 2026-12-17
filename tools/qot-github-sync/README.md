@@ -17,6 +17,20 @@ Each row compares the copy on the site with GitHub, file by file, and shows **Up
 
 The tool lists itself under **Tools**, so it shows its own updates the same way.
 
+## Private repo for work in progress
+
+Released plugins and themes live in this public repo. Work that isn't released yet lives in a private repo (`quickonlinetips/qot-dev`), so nobody else can see it.
+
+To read the private repo, the site needs a GitHub token. At the bottom of **Tools > QOT GitHub Sync**, under **Private repo**:
+
+1. Type the private repo as `owner/name`.
+2. Paste a **fine-grained** GitHub token with access to **only that repo** and **Contents: Read-only**. Make it on GitHub under Settings > Developer settings > Personal access tokens > Fine-grained tokens.
+3. Click **Save private repo settings**.
+
+Rows from the private repo get a purple **Private** tag. When a folder is in both repos, the public one is used. The token also lifts GitHub's limit from 60 to 5,000 reads an hour, so "too many requests" stops happening. The token can also go in `wp-config.php` as `define( 'QOT_SYNC_TOKEN', '...' );`.
+
+When a plugin is released, move its folder from the private repo to this one in the same step, so it is only in one place.
+
 ## Installing it
 
 Download [`tools/qot-github-sync.zip`](../qot-github-sync.zip) and upload it under Plugins > Add New > Upload Plugin. If the zip is older than GitHub, the tool's own row shows Update available.

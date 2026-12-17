@@ -1,18 +1,22 @@
 <?php
 /**
  * Plugin Name:       QOT GitHub Sync
- * Description:       Pull the latest QuickOnlineTips plugins and themes from GitHub with one click, and preview each plugin's readme.txt the way WordPress.org will show it. For test sites only.
- * Version:           1.3
+ * Description:       Pull the latest QuickOnlineTips plugins and themes from GitHub with one click, and preview each plugin's readme.txt the way WordPress.org will show it. Reads the public repo and, with a GitHub token, a private repo for work in progress. For test sites only.
+ * Version:           1.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Quick Online Tips
  * Author URI:        https://www.quickonlinetips.com
  * License:           GPLv2 or later
  *
- * Tools > QOT GitHub Sync lists every plugin and theme in the GitHub repo with
+ * Tools > QOT GitHub Sync lists every plugin and theme in the GitHub repos with
  * a Pull button. Each plugin also has a Readme button, which opens Tools >
  * QOT Readme Preview: the plugin's readme.txt from GitHub laid out like its
  * WordPress.org page, with the banner, icon and screenshots, plus a few checks.
+ *
+ * Two repos: the public one holds what is released; a private one (set on the
+ * Sync page, read with a GitHub token) holds work in progress. A folder found in
+ * both is pulled from the public repo.
  *
  * Each row says whether GitHub has an update for it. This helper lives in the
  * repo's tools/ folder, so it lists itself and is updated the same way.
@@ -22,10 +26,68 @@ defined( 'ABSPATH' ) || exit;
 
 const QOT_SYNC_REPO = 'quickonlinetips/quickonlinetips';
 
+// Suggested name for the private work-in-progress repo.
+const QOT_SYNC_PRIVATE_DEFAULT = 'quickonlinetips/qot-dev';
+
 // Files the site does not need: plugin page images (they go to WordPress.org's
 // separate assets folder) and plugin screenshots. Theme screenshot.png is kept,
 // since Appearance > Themes shows it.
 const QOT_SYNC_SKIP = '#^(assets/|screenshot-\d+\.(png|jpe?g|gif|webp)$)#i';
+
+/* ------------------------------------------------------------------ *
+ * Settings: private repo and token
+ * ------------------------------------------------------------------ */
+
+/**
+ * The GitHub token, if one is set. A QOT_SYNC_TOKEN constant in wp-config.php
+ * wins over the one saved on the Sync page.
+ *
+ * @return string
+ */
+function qot_sync_token() {
+	if ( defined( 'QOT_SYNC_TOKEN' ) && QOT_SYNC_TOKEN ) {
+		return (string) QOT_SYNC_TOKEN;
+	}
+	return (string) get_option( 'qot_sync_token', '' );
+}
+
+/**
+ * The private repo, as owner/name. Empty when none is set.
+ *
+ * @return string
+ */
+function qot_sync_private_repo() {
+	return (string) get_option( 'qot_sync_private_repo', '' );
+}
+
+/**
+ * The repos to read, public first. The private repo is read only with a token.
+ *
+ * @return string[]
+ */
+function qot_sync_repos() {
+	$repos   = array( QOT_SYNC_REPO );
+	$private = qot_sync_private_repo();
+	if ( $private && qot_sync_token() && QOT_SYNC_REPO !== $private ) {
+		$repos[] = $private;
+	}
+	return $repos;
+}
+
+/**
+ * Headers for a request to GitHub, with the token when there is one.
+ *
+ * @param array $extra More headers.
+ * @return array
+ */
+function qot_sync_headers( $extra = array() ) {
+	$headers = array_merge( array( 'User-Agent' => 'qot-github-sync' ), $extra );
+	$token   = qot_sync_token();
+	if ( $token ) {
+		$headers['Authorization'] = 'Bearer ' . $token;
+	}
+	return $headers;
+}
 
 /* ------------------------------------------------------------------ *
  * Talking to GitHub
@@ -34,19 +96,18 @@ const QOT_SYNC_SKIP = '#^(assets/|screenshot-\d+\.(png|jpe?g|gif|webp)$)#i';
 /**
  * Call the GitHub API (only for the latest commit and the file list; file
  * contents come from raw.githubusercontent.com, which has no hourly limit).
+ * Without a token GitHub allows 60 calls an hour; with one, 5,000.
  *
  * @param string $path Path after /repos/owner/repo/.
+ * @param string $repo owner/name.
  * @return array|WP_Error Decoded JSON.
  */
-function qot_sync_github( $path ) {
+function qot_sync_github( $path, $repo = QOT_SYNC_REPO ) {
 	$response = wp_remote_get(
-		'https://api.github.com/repos/' . QOT_SYNC_REPO . '/' . $path,
+		'https://api.github.com/repos/' . $repo . '/' . $path,
 		array(
 			'timeout' => 30,
-			'headers' => array(
-				'Accept'     => 'application/vnd.github+json',
-				'User-Agent' => 'qot-github-sync',
-			),
+			'headers' => qot_sync_headers( array( 'Accept' => 'application/vnd.github+json' ) ),
 		)
 	);
 	if ( is_wp_error( $response ) ) {
@@ -56,11 +117,14 @@ function qot_sync_github( $path ) {
 	$code = wp_remote_retrieve_response_code( $response );
 	$body = json_decode( wp_remote_retrieve_body( $response ), true );
 
+	if ( 401 === $code ) {
+		return new WP_Error( 'qot_sync', 'GitHub did not accept the token (it may have expired). Paste a new one under "Private repo" below.' );
+	}
 	if ( 403 === $code || 429 === $code ) {
-		return new WP_Error( 'qot_sync', 'GitHub says too many requests from this connection for now. Wait a few minutes and try again.' );
+		return new WP_Error( 'qot_sync', 'GitHub says too many requests from this connection for now. Wait a few minutes and try again' . ( qot_sync_token() ? '.' : ', or add a GitHub token below to raise the limit.' ) );
 	}
 	if ( 404 === $code || 422 === $code ) {
-		return new WP_Error( 'qot_sync', 'GitHub could not find that branch. Check the Branch box.' );
+		return new WP_Error( 'qot_sync', QOT_SYNC_REPO === $repo ? 'GitHub could not find that branch. Check the Branch box.' : 'GitHub could not find ' . $repo . ' or that branch. Check the repo name, the Branch box, and that the token can read this repo.' );
 	}
 	if ( 200 !== $code || ! is_array( $body ) ) {
 		return new WP_Error( 'qot_sync', 'GitHub answered with an error (' . $code . '). Try again in a minute.' );
@@ -69,18 +133,19 @@ function qot_sync_github( $path ) {
 }
 
 /**
- * Download one file from the repo at an exact commit.
+ * Download one file from a repo at an exact commit.
  *
  * @param string $sha  Commit.
  * @param string $path File path in the repo.
+ * @param string $repo owner/name.
  * @return string|WP_Error File contents.
  */
-function qot_sync_raw( $sha, $path ) {
+function qot_sync_raw( $sha, $path, $repo = QOT_SYNC_REPO ) {
 	$response = wp_remote_get(
-		qot_sync_raw_url( $sha, $path ),
+		qot_sync_raw_url( $sha, $path, $repo ),
 		array(
 			'timeout' => 30,
-			'headers' => array( 'User-Agent' => 'qot-github-sync' ),
+			'headers' => qot_sync_headers(),
 		)
 	);
 	if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
@@ -88,7 +153,7 @@ function qot_sync_raw( $sha, $path ) {
 	}
 
 	// If that address can't be reached, ask the GitHub API for the file instead.
-	$file = qot_sync_github( 'contents/' . implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) ) . '?ref=' . $sha );
+	$file = qot_sync_github( 'contents/' . implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) ) . '?ref=' . $sha, $repo );
 	if ( is_wp_error( $file ) ) {
 		return new WP_Error( 'qot_sync', 'Could not download ' . $path . '. ' . $file->get_error_message() );
 	}
@@ -99,34 +164,93 @@ function qot_sync_raw( $sha, $path ) {
 }
 
 /**
- * Public address of a file in the repo at an exact commit.
+ * Address of a file in a repo at an exact commit.
  *
  * @param string $sha  Commit.
  * @param string $path File path in the repo.
+ * @param string $repo owner/name.
  * @return string
  */
-function qot_sync_raw_url( $sha, $path ) {
-	return 'https://raw.githubusercontent.com/' . QOT_SYNC_REPO . '/' . $sha . '/' . implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) );
+function qot_sync_raw_url( $sha, $path, $repo = QOT_SYNC_REPO ) {
+	return 'https://raw.githubusercontent.com/' . $repo . '/' . $sha . '/' . implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) );
 }
 
 /**
- * The latest commit on a branch and every file in it.
+ * Address the browser can load an image from. Public repo images load straight
+ * from GitHub; private ones go through this site, which adds the token.
+ *
+ * @param array  $snapshot From qot_sync_snapshot().
+ * @param string $path     File path in the repo.
+ * @return string
+ */
+function qot_sync_image_url( $snapshot, $path ) {
+	if ( QOT_SYNC_REPO === $snapshot['repo'] ) {
+		return qot_sync_raw_url( $snapshot['sha'], $path );
+	}
+	return add_query_arg(
+		array(
+			'action' => 'qot_sync_image',
+			'sha'    => $snapshot['sha'],
+			'path'   => $path,
+			'_wpnonce' => wp_create_nonce( 'qot_sync_image' ),
+		),
+		admin_url( 'admin-post.php' )
+	);
+}
+
+// Serve an image from the private repo to the readme preview.
+add_action(
+	'admin_post_qot_sync_image',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'qot_sync_image' ) ) {
+			wp_die( 'Not allowed.', '', array( 'response' => 403 ) );
+		}
+		$sha  = isset( $_GET['sha'] ) ? sanitize_text_field( wp_unslash( $_GET['sha'] ) ) : '';
+		$path = isset( $_GET['path'] ) ? sanitize_text_field( wp_unslash( $_GET['path'] ) ) : '';
+		$repo = qot_sync_private_repo();
+		if ( ! $repo || ! preg_match( '/^[0-9a-f]{40}$/', $sha ) || ! preg_match( '#^[a-z0-9._/-]+\.(png|jpe?g|gif|webp)$#i', $path ) || false !== strpos( $path, '..' ) ) {
+			wp_die( 'Unknown image.', '', array( 'response' => 404 ) );
+		}
+		$data = qot_sync_raw( $sha, $path, $repo );
+		if ( is_wp_error( $data ) ) {
+			wp_die( esc_html( $data->get_error_message() ), '', array( 'response' => 404 ) );
+		}
+		$types = array(
+			'png'  => 'image/png',
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'gif'  => 'image/gif',
+			'webp' => 'image/webp',
+		);
+		header( 'Content-Type: ' . $types[ strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ] );
+		header( 'Cache-Control: private, max-age=86400' );
+		echo $data; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Image bytes.
+		exit;
+	}
+);
+
+/**
+ * The latest commit on a branch of one repo and every file in it.
  *
  * @param string $branch Branch name.
- * @return array|WP_Error { sha, message, files: path => blob hash }
+ * @param string $repo   owner/name.
+ * @return array|WP_Error { repo, sha, message, files: path => blob hash }
  */
-function qot_sync_snapshot( $branch ) {
+function qot_sync_snapshot( $branch, $repo = QOT_SYNC_REPO ) {
 	static $cache = array();
-	if ( isset( $cache[ $branch ] ) ) {
-		return $cache[ $branch ];
+	$key = $repo . '@' . $branch;
+	if ( isset( $cache[ $key ] ) ) {
+		return $cache[ $key ];
 	}
 
-	$commit = qot_sync_github( 'commits/' . rawurlencode( $branch ) );
+	$commit = qot_sync_github( 'commits/' . rawurlencode( $branch ), $repo );
 	if ( is_wp_error( $commit ) ) {
+		$cache[ $key ] = $commit;
 		return $commit;
 	}
-	$tree = qot_sync_github( 'git/trees/' . $commit['sha'] . '?recursive=1' );
+	$tree = qot_sync_github( 'git/trees/' . $commit['sha'] . '?recursive=1', $repo );
 	if ( is_wp_error( $tree ) ) {
+		$cache[ $key ] = $tree;
 		return $tree;
 	}
 
@@ -137,7 +261,8 @@ function qot_sync_snapshot( $branch ) {
 		}
 	}
 
-	$cache[ $branch ] = array(
+	$cache[ $key ] = array(
+		'repo'    => $repo,
 		'sha'     => $commit['sha'],
 		'message' => strtok( (string) $commit['commit']['message'], "\n" ),
 		'files'   => $files,
@@ -150,10 +275,51 @@ function qot_sync_snapshot( $branch ) {
 			$with_readme[] = $m[1];
 		}
 	}
-	update_option( 'qot_sync_readmes', $with_readme, false );
+	$saved          = get_option( 'qot_sync_readmes', array() );
+	$saved          = is_array( $saved ) && ! isset( $saved[0] ) ? $saved : array();
+	$saved[ $repo ] = $with_readme;
+	update_option( 'qot_sync_readmes', array_intersect_key( $saved, array_flip( qot_sync_repos() ) ), false );
 
-	return $cache[ $branch ];
+	return $cache[ $key ];
 }
+
+/**
+ * Snapshots of every repo, public first.
+ *
+ * @param string $branch Branch name.
+ * @return array<string, array|WP_Error> repo => snapshot or error.
+ */
+function qot_sync_snapshots( $branch ) {
+	$out = array();
+	foreach ( qot_sync_repos() as $repo ) {
+		$out[ $repo ] = qot_sync_snapshot( $branch, $repo );
+	}
+	return $out;
+}
+
+/**
+ * The snapshot that holds a folder, public repo first.
+ *
+ * @param string $prefix Such as plugins/qot-code-styler/.
+ * @param string $branch Branch name.
+ * @return array|WP_Error
+ */
+function qot_sync_locate( $prefix, $branch ) {
+	$first_error = null;
+	foreach ( qot_sync_snapshots( $branch ) as $snapshot ) {
+		if ( is_wp_error( $snapshot ) ) {
+			$first_error = $first_error ? $first_error : $snapshot;
+			continue;
+		}
+		foreach ( array_keys( $snapshot['files'] ) as $path ) {
+			if ( 0 === strpos( $path, $prefix ) ) {
+				return $snapshot;
+			}
+		}
+	}
+	return $first_error ? $first_error : new WP_Error( 'qot_sync', 'There is no ' . $prefix . ' folder on the "' . $branch . '" branch.' );
+}
+
 
 /**
  * The plugins, themes and tools on GitHub.
@@ -210,12 +376,12 @@ function qot_sync_run( $kind, $name, $branch ) {
 		return new WP_Error( 'qot_sync', 'Unknown plugin or theme.' );
 	}
 
-	$snapshot = qot_sync_snapshot( $branch );
+	$prefix   = $kind . '/' . $name . '/';
+	$snapshot = qot_sync_locate( $prefix, $branch );
 	if ( is_wp_error( $snapshot ) ) {
 		return $snapshot;
 	}
 
-	$prefix = $kind . '/' . $name . '/';
 	$wanted = array();
 	foreach ( array_keys( $snapshot['files'] ) as $path ) {
 		if ( 0 === strpos( $path, $prefix ) ) {
@@ -237,7 +403,7 @@ function qot_sync_run( $kind, $name, $branch ) {
 	qot_sync_delete( $old );
 
 	foreach ( $wanted as $relative ) {
-		$contents = qot_sync_raw( $snapshot['sha'], $prefix . $relative );
+		$contents = qot_sync_raw( $snapshot['sha'], $prefix . $relative, $snapshot['repo'] );
 		if ( is_wp_error( $contents ) ) {
 			qot_sync_delete( $fresh );
 			return $contents;
@@ -262,7 +428,7 @@ function qot_sync_run( $kind, $name, $branch ) {
 		opcache_reset();
 	}
 
-	$done = sprintf( 'Pulled %d files of %s from the "%s" branch. Latest change: "%s" (%s).', count( $wanted ), $name, $branch, $snapshot['message'], substr( $snapshot['sha'], 0, 7 ) );
+	$done = sprintf( 'Pulled %d files of %s from the "%s" branch of %s. Latest change: "%s" (%s).', count( $wanted ), $name, $branch, $snapshot['repo'], $snapshot['message'], substr( $snapshot['sha'], 0, 7 ) );
 
 	// Plugins and tools: switch on if not already. Themes are left for you to activate.
 	if ( 'themes' !== $kind ) {
@@ -386,7 +552,7 @@ function qot_sync_remote_version( $kind, $name, $main, $snapshot ) {
 	$versions = get_transient( $key );
 	$versions = is_array( $versions ) ? $versions : array();
 	if ( ! isset( $versions[ $file ] ) ) {
-		$contents          = qot_sync_raw( $snapshot['sha'], $file );
+		$contents          = qot_sync_raw( $snapshot['sha'], $file, $snapshot['repo'] );
 		$versions[ $file ] = ( ! is_wp_error( $contents ) && preg_match( '/^[ \t\/*#@]*Version:\s*(\S+)/mi', $contents, $m ) ) ? $m[1] : '';
 		set_transient( $key, $versions, DAY_IN_SECONDS );
 	}
@@ -421,12 +587,28 @@ function qot_readme_url( $name ) {
 	);
 }
 
+/**
+ * Plugins with a readme on GitHub, from the last time the repos were read.
+ *
+ * @return string[]
+ */
+function qot_sync_readme_plugins() {
+	$saved = get_option( 'qot_sync_readmes', array() );
+	if ( ! is_array( $saved ) ) {
+		return array();
+	}
+	if ( isset( $saved[0] ) ) { // Saved by version 1.3 as one plain list.
+		return $saved;
+	}
+	return $saved ? array_merge( ...array_values( $saved ) ) : array();
+}
+
 // A "Readme preview" link under each QOT plugin on the Plugins screen.
 add_filter(
 	'plugin_row_meta',
 	function ( $links, $file ) {
 		$folder = dirname( $file );
-		if ( current_user_can( 'manage_options' ) && in_array( $folder, (array) get_option( 'qot_sync_readmes', array() ), true ) ) {
+		if ( current_user_can( 'manage_options' ) && in_array( $folder, qot_sync_readme_plugins(), true ) ) {
 			$links[] = '<a href="' . esc_url( qot_readme_url( $folder ) ) . '">Readme preview</a>';
 		}
 		return $links;
@@ -447,6 +629,24 @@ function qot_sync_page() {
 	$branch = get_option( 'qot_sync_branch', 'main' );
 	$notice = null;
 
+	// Private repo and token.
+	if ( isset( $_POST['qot_sync_save_private'] ) && check_admin_referer( 'qot_sync_private' ) ) {
+		$repo = isset( $_POST['qot_sync_private_repo'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['qot_sync_private_repo'] ) ), " /\t" ) : '';
+		if ( '' !== $repo && ! preg_match( '#^[a-z0-9_.-]+/[a-z0-9_.-]+$#i', $repo ) ) {
+			$notice = array( 'error', 'Write the private repo as owner/name, for example ' . QOT_SYNC_PRIVATE_DEFAULT . '.' );
+		} else {
+			update_option( 'qot_sync_private_repo', $repo, false );
+			$token = isset( $_POST['qot_sync_token'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['qot_sync_token'] ) ) ) : '';
+			if ( ! empty( $_POST['qot_sync_forget_token'] ) ) {
+				delete_option( 'qot_sync_token' );
+			} elseif ( '' !== $token ) {
+				update_option( 'qot_sync_token', $token, false );
+			}
+			delete_option( 'qot_sync_readmes' );
+			$notice = array( 'success', 'Private repo settings saved.' );
+		}
+	}
+
 	if ( isset( $_POST['qot_sync_branch'] ) && check_admin_referer( 'qot_sync' ) ) {
 		$branch = sanitize_text_field( wp_unslash( $_POST['qot_sync_branch'] ) );
 		$branch = '' !== $branch ? $branch : 'main';
@@ -460,44 +660,83 @@ function qot_sync_page() {
 		}
 	}
 
-
-	$snapshot = qot_sync_snapshot( $branch );
-	$labels   = array(
+	$snapshots = qot_sync_snapshots( $branch );
+	$labels    = array(
 		'plugins' => 'Plugins',
 		'themes'  => 'Themes',
 		'tools'   => 'Tools',
 	);
+
+	// Every item, with the snapshot it comes from (public repo first).
+	$items = array(
+		'plugins' => array(),
+		'themes'  => array(),
+		'tools'   => array(),
+	);
+	foreach ( $snapshots as $snap ) {
+		if ( is_wp_error( $snap ) ) {
+			continue;
+		}
+		foreach ( qot_sync_items( $snap ) as $kind => $names ) {
+			foreach ( $names as $name ) {
+				if ( ! isset( $items[ $kind ][ $name ] ) ) {
+					$items[ $kind ][ $name ] = $snap;
+				}
+			}
+		}
+	}
+	foreach ( $items as $kind => $list ) {
+		ksort( $list );
+		$items[ $kind ] = $list;
+	}
+
+	$private     = qot_sync_private_repo();
+	$token       = qot_sync_token();
+	$token_const = defined( 'QOT_SYNC_TOKEN' ) && QOT_SYNC_TOKEN;
 	?>
 	<div class="wrap">
 		<h1>QOT GitHub Sync</h1>
-		<p>Pull the latest version of a plugin or theme straight from <a href="<?php echo esc_url( 'https://github.com/' . QOT_SYNC_REPO ); ?>" target="_blank" rel="noopener"><?php echo esc_html( QOT_SYNC_REPO ); ?></a>. It replaces the copy on this site and keeps your settings. For test sites only.</p>
+		<p>Pull the latest version of a plugin or theme straight from GitHub: released work from <a href="<?php echo esc_url( 'https://github.com/' . QOT_SYNC_REPO ); ?>" target="_blank" rel="noopener"><?php echo esc_html( QOT_SYNC_REPO ); ?></a><?php if ( $private ) : ?>, work in progress from <a href="<?php echo esc_url( 'https://github.com/' . $private ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $private ); ?></a> (private)<?php endif; ?>. It replaces the copy on this site and keeps your settings. For test sites only.</p>
 
 		<?php if ( $notice ) : ?>
 			<div class="notice notice-<?php echo esc_attr( $notice[0] ); ?>"><p><?php echo esc_html( $notice[1] ); ?></p></div>
 		<?php endif; ?>
+
+		<style>
+			.qot-sync-badge { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:3px; background:#fcf0e1; color:#8a4b00; font-weight:600; }
+			.qot-sync-private { display:inline-block; margin-left:6px; padding:0 7px; border-radius:3px; background:#f5f0fc; color:#5b3a8c; font-size:11px; font-weight:600; vertical-align:middle; }
+			.qot-sync-ok { color:#00703c; }
+			.qot-sync-update td:first-child { box-shadow:inset 3px 0 0 #dba617; }
+		</style>
 
 		<form method="post">
 			<?php wp_nonce_field( 'qot_sync' ); ?>
 			<p>
 				<label for="qot-branch"><strong>Branch</strong></label>
 				<input type="text" id="qot-branch" name="qot_sync_branch" value="<?php echo esc_attr( $branch ); ?>" class="regular-text" style="width:200px" />
-				<span class="description">Usually <code>main</code>.</span>
+				<span class="description">Usually <code>main</code>. Used for both repos.</span>
 			</p>
 
-			<?php if ( is_wp_error( $snapshot ) ) : ?>
-				<div class="notice notice-error inline"><p><?php echo esc_html( $snapshot->get_error_message() ); ?></p></div>
+			<?php
+			$ok = false;
+			foreach ( $snapshots as $repo => $snap ) :
+				if ( is_wp_error( $snap ) ) :
+					?>
+					<div class="notice notice-error inline"><p><strong><?php echo esc_html( $repo ); ?>:</strong> <?php echo esc_html( $snap->get_error_message() ); ?></p></div>
+				<?php else : $ok = true; ?>
+					<p class="description">Latest change in <?php echo esc_html( $repo ); ?>: <strong><?php echo esc_html( $snap['message'] ); ?></strong> (<?php echo esc_html( substr( $snap['sha'], 0, 7 ) ); ?>)</p>
+					<?php
+				endif;
+			endforeach;
+			?>
+
+			<?php if ( ! $ok ) : ?>
 				<p><button type="submit" class="button">Try again</button></p>
 			<?php else : ?>
-				<p class="description">Latest change on GitHub: <strong><?php echo esc_html( $snapshot['message'] ); ?></strong> (<?php echo esc_html( substr( $snapshot['sha'], 0, 7 ) ); ?>)</p>
-				<style>
-					.qot-sync-badge { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:3px; background:#fcf0e1; color:#8a4b00; font-weight:600; }
-					.qot-sync-ok { color:#00703c; }
-					.qot-sync-update td:first-child { box-shadow:inset 3px 0 0 #dba617; }
-				</style>
 				<?php $updates = 0; ?>
-				<?php foreach ( qot_sync_items( $snapshot ) as $kind => $names ) : ?>
+				<?php foreach ( $items as $kind => $list ) : ?>
 					<?php
-					if ( ! $names ) {
+					if ( ! $list ) {
 						continue;
 					}
 					?>
@@ -505,7 +744,7 @@ function qot_sync_page() {
 					<table class="widefat striped" style="max-width:860px">
 						<tbody>
 						<?php
-						foreach ( $names as $name ) :
+						foreach ( $list as $name => $snapshot ) :
 							$installed = is_dir( qot_sync_base( $kind ) . '/' . $name );
 							$title     = $name;
 							$state     = 'Not on this site';
@@ -533,7 +772,7 @@ function qot_sync_page() {
 							$has_readme = 'plugins' === $kind && isset( $snapshot['files'][ 'plugins/' . $name . '/readme.txt' ] );
 							?>
 							<tr<?php echo $update ? ' class="qot-sync-update"' : ''; ?>>
-								<td><strong><?php echo esc_html( $title ); ?></strong><br><code><?php echo esc_html( $kind . '/' . $name ); ?></code></td>
+								<td><strong><?php echo esc_html( $title ); ?></strong><?php echo QOT_SYNC_REPO !== $snapshot['repo'] ? '<span class="qot-sync-private">Private</span>' : ''; ?><br><code><?php echo esc_html( $kind . '/' . $name ); ?></code></td>
 								<td>
 									<?php echo esc_html( $state ); ?>
 									<?php if ( $update ) : ?>
@@ -556,8 +795,38 @@ function qot_sync_page() {
 					</table>
 				<?php endforeach; ?>
 				<p style="margin-top:16px"><strong><?php echo esc_html( $updates ? $updates . ( 1 === $updates ? ' update' : ' updates' ) . ' available.' : 'Everything on this site matches GitHub.' ); ?></strong></p>
-				<p class="description"><strong>Update available</strong> means at least one file differs from GitHub, even if the version number is the same. Plugins are activated after pulling. Themes are not: activate them in Appearance &gt; Themes. Plugin banners, icons and screenshots are skipped, since the site doesn't need them. <strong>Readme</strong> shows how a plugin's page will look on WordPress.org.</p>
+				<p class="description"><strong>Update available</strong> means at least one file differs from GitHub, even if the version number is the same. Plugins are activated after pulling. Themes are not: activate them in Appearance &gt; Themes. Plugin banners, icons and screenshots are skipped, since the site doesn't need them. <strong>Readme</strong> shows how a plugin's page will look on WordPress.org. <strong>Private</strong> marks work in progress from the private repo.</p>
 			<?php endif; ?>
+		</form>
+
+		<h2 style="margin-top:32px">Private repo</h2>
+		<form method="post" style="max-width:860px">
+			<?php wp_nonce_field( 'qot_sync_private' ); ?>
+			<p>Plugins and themes still in progress live in a private GitHub repo, so nobody else can see them. To read it, this site needs a GitHub token. A token also lifts GitHub's limit from 60 to 5,000 reads an hour.</p>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="qot-private-repo">Private repo</label></th>
+					<td>
+						<input type="text" id="qot-private-repo" name="qot_sync_private_repo" value="<?php echo esc_attr( $private ); ?>" placeholder="<?php echo esc_attr( QOT_SYNC_PRIVATE_DEFAULT ); ?>" class="regular-text" />
+						<p class="description">As owner/name. Leave empty to use only the public repo.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="qot-token">GitHub token</label></th>
+					<td>
+						<?php if ( $token_const ) : ?>
+							<p>Set in wp-config.php (<code>QOT_SYNC_TOKEN</code>).</p>
+						<?php else : ?>
+							<input type="password" id="qot-token" name="qot_sync_token" value="" autocomplete="new-password" class="regular-text" placeholder="<?php echo esc_attr( $token ? 'Saved, ends in ' . substr( $token, -4 ) . '. Paste a new one to replace it.' : 'github_pat_...' ); ?>" />
+							<?php if ( $token ) : ?>
+								<br><label><input type="checkbox" name="qot_sync_forget_token" value="1" /> Remove the saved token</label>
+							<?php endif; ?>
+							<p class="description">On GitHub: Settings &gt; Developer settings &gt; Personal access tokens &gt; <strong>Fine-grained tokens</strong> &gt; Generate new token. Repository access: <strong>Only select repositories</strong>, pick the private repo. Permissions: <strong>Contents: Read-only</strong>. Nothing else is needed. The token is saved on this site only and never shown again.</p>
+						<?php endif; ?>
+					</td>
+				</tr>
+			</table>
+			<p><button type="submit" class="button button-primary" name="qot_sync_save_private" value="1">Save private repo settings</button></p>
 		</form>
 	</div>
 	<?php
@@ -759,34 +1028,41 @@ function qot_readme_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$branch   = get_option( 'qot_sync_branch', 'main' );
-	$snapshot = qot_sync_snapshot( $branch );
+	$branch = get_option( 'qot_sync_branch', 'main' );
 
 	echo '<div class="wrap qot-rp">';
-	if ( is_wp_error( $snapshot ) ) {
-		echo '<h1>Readme preview</h1><div class="notice notice-error"><p>' . esc_html( $snapshot->get_error_message() ) . '</p></div></div>';
-		return;
-	}
-
-	$plugins = array();
-	foreach ( array_keys( $snapshot['files'] ) as $path ) {
-		if ( preg_match( '#^plugins/([^/]+)/readme\.txt$#', $path, $m ) ) {
-			$plugins[] = $m[1];
+	$plugins = array(); // Plugin => snapshot that holds it, public repo first.
+	$errors  = array();
+	foreach ( qot_sync_snapshots( $branch ) as $repo => $snap ) {
+		if ( is_wp_error( $snap ) ) {
+			$errors[] = $repo . ': ' . $snap->get_error_message();
+			continue;
+		}
+		foreach ( array_keys( $snap['files'] ) as $path ) {
+			if ( preg_match( '#^plugins/([^/]+)/readme\.txt$#', $path, $m ) && ! isset( $plugins[ $m[1] ] ) ) {
+				$plugins[ $m[1] ] = $snap;
+			}
 		}
 	}
-	sort( $plugins );
-	$slug = isset( $_GET['plugin'] ) ? sanitize_file_name( wp_unslash( $_GET['plugin'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which readme to show.
-	if ( ! in_array( $slug, $plugins, true ) ) {
-		$slug = $plugins ? $plugins[0] : '';
+	if ( ! $plugins ) {
+		echo '<h1>Readme preview</h1><div class="notice notice-error"><p>' . esc_html( $errors ? implode( ' ', $errors ) : 'No plugin on GitHub has a readme.txt.' ) . '</p></div></div>';
+		return;
 	}
+	ksort( $plugins );
+	$snapshot = reset( $plugins );
+	$slug = isset( $_GET['plugin'] ) ? sanitize_file_name( wp_unslash( $_GET['plugin'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which readme to show.
+	if ( ! isset( $plugins[ $slug ] ) ) {
+		$slug = key( $plugins );
+	}
+	$snapshot = $plugins[ $slug ];
 
 	echo '<style>' . qot_readme_css() . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed CSS.
 	?>
 	<div class="qot-rp-top">
 		<h1>Readme preview</h1>
-		<p>Each plugin's <code>readme.txt</code> laid out the way WordPress.org will show it, read fresh from GitHub (branch <code><?php echo esc_html( $branch ); ?></code>, latest change: <?php echo esc_html( $snapshot['message'] ); ?>). <a href="<?php echo esc_url( admin_url( 'tools.php?page=qot-github-sync' ) ); ?>">Back to QOT GitHub Sync</a></p>
+		<p>Each plugin's <code>readme.txt</code> laid out the way WordPress.org will show it, read fresh from GitHub (<?php echo esc_html( $snapshot['repo'] ); ?>, branch <code><?php echo esc_html( $branch ); ?></code>, latest change: <?php echo esc_html( $snapshot['message'] ); ?>). <a href="<?php echo esc_url( admin_url( 'tools.php?page=qot-github-sync' ) ); ?>">Back to QOT GitHub Sync</a></p>
 		<nav class="qot-rp-tabs">
-			<?php foreach ( $plugins as $p ) : ?>
+			<?php foreach ( array_keys( $plugins ) as $p ) : ?>
 				<a href="<?php echo esc_url( qot_readme_url( $p ) ); ?>"<?php echo $p === $slug ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $p ); ?></a>
 			<?php endforeach; ?>
 		</nav>
@@ -806,7 +1082,7 @@ function qot_readme_page() {
  */
 function qot_readme_render( $slug, $snapshot ) {
 	$dir = 'plugins/' . $slug . '/';
-	$raw = qot_sync_raw( $snapshot['sha'], $dir . 'readme.txt' );
+	$raw = qot_sync_raw( $snapshot['sha'], $dir . 'readme.txt', $snapshot['repo'] );
 	if ( is_wp_error( $raw ) ) {
 		echo '<div class="notice notice-error"><p>' . esc_html( $raw->get_error_message() ) . '</p></div>';
 		return;
@@ -814,7 +1090,7 @@ function qot_readme_render( $slug, $snapshot ) {
 	$readme = qot_readme_parse( $raw );
 	$sec    = $readme['sections'];
 	$url    = function ( $file ) use ( $snapshot ) {
-		return qot_sync_raw_url( $snapshot['sha'], $file );
+		return qot_sync_image_url( $snapshot, $file );
 	};
 
 	// Images: screenshots sit in the plugin folder or its assets folder.
@@ -844,7 +1120,7 @@ function qot_readme_render( $slug, $snapshot ) {
 	$version = '';
 	foreach ( array_keys( $snapshot['files'] ) as $path ) {
 		if ( preg_match( '#^' . preg_quote( $dir, '#' ) . '[^/]+\.php$#', $path ) ) {
-			$php = qot_sync_raw( $snapshot['sha'], $path );
+			$php = qot_sync_raw( $snapshot['sha'], $path, $snapshot['repo'] );
 			if ( ! is_wp_error( $php ) && preg_match( '/^\s*\*?\s*Plugin Name:/mi', $php ) && preg_match( '/^\s*\*?\s*Version:\s*(\S+)/mi', $php, $vm ) ) {
 				$version = $vm[1];
 				break;
@@ -947,7 +1223,7 @@ function qot_readme_render( $slug, $snapshot ) {
 				<div class="tags"><p class="eyebrow">Tags</p><div><?php echo wp_kses_post( $tags ); ?></div></div>
 				<div class="checks"><p class="eyebrow">Readme checks</p><ul><?php echo wp_kses_post( $checks ); ?></ul></div>
 				<p class="live"><a href="<?php echo esc_url( $live ); ?>" target="_blank" rel="noopener">Current live page</a> (shows the last released version)</p>
-				<p class="src"><a href="<?php echo esc_url( 'https://github.com/' . QOT_SYNC_REPO . '/blob/' . $snapshot['sha'] . '/' . $dir . 'readme.txt' ); ?>" target="_blank" rel="noopener"><code><?php echo esc_html( $dir . 'readme.txt' ); ?></code></a></p>
+				<p class="src"><a href="<?php echo esc_url( 'https://github.com/' . $snapshot['repo'] . '/blob/' . $snapshot['sha'] . '/' . $dir . 'readme.txt' ); ?>" target="_blank" rel="noopener"><code><?php echo esc_html( $dir . 'readme.txt' ); ?></code></a></p>
 			</aside>
 		</div>
 	</article>

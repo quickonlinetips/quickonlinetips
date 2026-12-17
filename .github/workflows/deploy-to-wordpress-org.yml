@@ -34,7 +34,6 @@ on:
           - simple-feed-copyright
           - display-wordpress-version
           - qot-code-styler
-          - qot-move-admin-menu
       version:
         description: "Version to send, for example 2.0"
         required: true

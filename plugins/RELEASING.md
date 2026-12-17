@@ -36,9 +36,8 @@ The plugin's zip is also attached to the GitHub release, in case you want a copy
 | Quick Feed Copyright | `simple-feed-copyright-2.0` |
 | Quick WordPress Version | `display-wordpress-version-2.0` |
 | QOT Code Styler | `qot-code-styler-1.0` |
-| QOT Move Admin Menu | `qot-move-admin-menu-1.0.0` |
 
-Only plugins that are live on WordPress.org are listed here and in the deploy workflow. Plugins still being worked on are drafts: they are added to both lists only when we decide to release them.
+Only plugins that are live on WordPress.org are in this repo, and only they are listed here and in the deploy workflow. Plugins still being worked on live in the private repo `quickonlinetips/qot-dev`. When WordPress.org approves one, move its folder here (and delete it there) in the same step, then add it to both lists.
 
 The tag uses the plugin's WordPress.org address, which never changes, even when the plugin's display name does.
 

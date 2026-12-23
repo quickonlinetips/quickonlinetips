@@ -36,6 +36,7 @@ The plugin's zip is also attached to the GitHub release, in case you want a copy
 | Quick Feed Copyright | `simple-feed-copyright-2.0` |
 | Quick WordPress Version | `display-wordpress-version-2.0` |
 | QOT Code Styler | `qot-code-styler-1.0` |
+| QOT Move Admin Menu | `qot-move-admin-menu-1.0.0` |
 
 Only plugins that are live on WordPress.org are in this repo, and only they are listed here and in the deploy workflow. Plugins still being worked on live in the private repo `quickonlinetips/qot-dev`. When WordPress.org approves one, move its folder here (and delete it there) in the same step, then add it to both lists.
 
@@ -47,13 +48,13 @@ Every new plugin's name starts with **QOT** (for example QOT Focus Mode, slug `q
 
 - **The plugin's code** (PHP, CSS, JS, `readme.txt`, `uninstall.php`) goes to WordPress.org's `trunk` and to `tags/<version>`.
 - **The images** for the plugin page (everything in the plugin's `assets` folder, plus the `screenshot-1.png` files) go to WordPress.org's separate `assets` folder. They are not inside the plugin users download, so the download stays small.
-- **Images are only sent when the plugin has an `assets` folder** with its banner and icon. WordPress.org's image folder is replaced as a whole, so sending only screenshots would delete the banner and icon there. All four plugins have one. A plugin added later without an `assets` folder keeps its current page images, and the run shows a yellow warning saying so. `design/plugin-assets/render.py` makes a new banner and icon in the same style.
+- **Images are only sent when the plugin has an `assets` folder** with its banner and icon. WordPress.org's image folder is replaced as a whole, so sending only screenshots would delete the banner and icon there. Every plugin here has one. A plugin added later without an `assets` folder keeps its current page images, and the run shows a yellow warning saying so. `design/plugin-assets/render.py` makes a new banner and icon in the same style.
 
 ## If something goes wrong
 
 - **Red cross saying "Version numbers don't match".** The version in the PHP file, the readme's Stable tag and the release tag must all be the same. Fix the files, then delete the release and its tag on GitHub and publish it again.
 - **Red cross at "Send to WordPress.org".** Usually a wrong or missing SVN password. Check the two secrets from the setup.
-- **A brand-new plugin.** It can't be released this way until WordPress.org has approved it and created its page. Upload the first version through the [Add your plugin](https://wordpress.org/plugins/developers/add/) form instead.
+- **A brand-new plugin.** It can't be released this way until WordPress.org has approved it and created its page. Upload the first version through the [Add your plugin](https://wordpress.org/plugins/developers/add/) form for the review. After approval its page stays hidden until the first release is published here, which sends the code and makes the page public.
 
 ## Testing without sending anything
 

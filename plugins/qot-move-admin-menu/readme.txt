@@ -36,9 +36,9 @@ The WordPress admin menu always sits on the left. QOT Move Admin Menu lets you p
 * No extra files and no JavaScript in your admin, just a few lines of CSS. Nothing is added to your site's front end.
 * Switch it off and your admin is exactly as it was.
 
-Made by Quick Online Tips, tech help that works since 2004. See the [QOT Move Admin Menu plugin page](https://www.quickonlinetips.com/archives/qot-move-admin-menu-wordpress-plugin/) for more.
+Made by [Quick Online Tips](https://www.quickonlinetips.com/), tech help that works since 2004. See the [QOT Move Admin Menu plugin page](https://www.quickonlinetips.com/archives/qot-move-admin-menu-wordpress-plugin/) for more.
 
-For more help running a WordPress blog, see our [blogging guides](https://www.quickonlinetips.com/archives/category/blogging/).
+Like this plugin? See [all our free WordPress plugins](https://www.quickonlinetips.com/archives/wordpress-plugins/).
 
 == Installation ==
 

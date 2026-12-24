@@ -96,8 +96,8 @@ Yes. If you need a change the settings don't cover, [we can customize it for you
 
 1. A code block with syntax colours and the Copy button, in the Dark look.
 2. The same post in the Light look.
-3. The settings page, with a live preview.
-4. On a phone, long lines wrap so there is no sideways scrolling.
+3. On a phone, long lines wrap so there is no sideways scrolling.
+4. The settings page, with a live preview.
 
 == Changelog ==
 

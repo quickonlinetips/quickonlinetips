@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Sends one plugin's readme.txt to WordPress.org without a new version.
+# Run by .github/workflows/update-wordpress-org-page.yml.
+set -euo pipefail
+
+README="$PWD/plugins/$SLUG/readme.txt"
+URL="${SVN_BASE:-https://plugins.svn.wordpress.org}/$SLUG"
+WORK="$(mktemp -d)"
+
+stable() { grep -m1 -i '^Stable tag:' "$1" | cut -d: -f2 | tr -d '[:space:]'; }
+
+svn checkout -q --depth immediates "$URL" "$WORK"
+svn update -q --set-depth files "$WORK/trunk"
+
+LIVE="$(stable "$WORK/trunk/readme.txt")"
+OURS="$(stable "$README")"
+echo "Live version: $LIVE   Stable tag in our readme: $OURS"
+if [ -z "$OURS" ] || [ "$LIVE" != "$OURS" ]; then
+  echo "::error::Our readme says $OURS but the live version is $LIVE. Nothing was sent."
+  exit 1
+fi
+
+svn update -q --depth empty "$WORK/tags/$LIVE"
+svn update -q "$WORK/tags/$LIVE/readme.txt"
+if [ ! -f "$WORK/tags/$LIVE/readme.txt" ]; then
+  echo "::error::No tags/$LIVE/readme.txt on WordPress.org. Nothing was sent."
+  exit 1
+fi
+
+cp "$README" "$WORK/trunk/readme.txt"
+cp "$README" "$WORK/tags/$LIVE/readme.txt"
+
+cd "$WORK"
+svn diff
+if [ -z "$(svn status -q)" ]; then
+  echo "The page text is already up to date."
+  exit 0
+fi
+if [ "$DRY_RUN" = "true" ]; then
+  echo "Test only: nothing was sent."
+  exit 0
+fi
+printf '%s' "$SVN_PASSWORD" | svn commit -m "Update readme.txt for $SLUG $LIVE" \
+  --username "$SVN_USERNAME" --password-from-stdin --no-auth-cache --non-interactive
+echo "Sent. The page updates within a few minutes."

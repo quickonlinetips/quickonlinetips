@@ -4,7 +4,7 @@ Tags: admin menu, admin sidebar, menu position, collapse menu, dashboard
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,10 +82,6 @@ Choose Left and "Remember" and save, or simply deactivate the plugin.
 4. The menu as a bar along the bottom, with links opening upwards.
 
 == Changelog ==
-
-= 1.0.1 =
-* Plugin page: a short video of the menu moving, and a newer screenshot of the bottom bar.
-* Nothing changes in how the plugin works.
 
 = 1.0.0 =
 * First release: move the admin menu to the left, right, top or bottom of the screen, and choose whether pages open with the menu open, collapsed to icons, or as each person last left it. Settings page with a live preview.

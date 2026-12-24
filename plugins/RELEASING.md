@@ -28,14 +28,14 @@ That's all. The setup works for every plugin in this folder.
 
 The plugin's zip is also attached to the GitHub release, in case you want a copy.
 
-### Changing only the page text (no new version)
+### Changing only the plugin page (no new version)
 
-For a new description, link, video or FAQ on the WordPress.org page, don't raise the version, so nobody gets an update for it.
+For a new description, link, video, FAQ, screenshot, banner or icon on the WordPress.org page, don't raise the version, so nobody gets an update for it.
 
-1. Edit the plugin's `readme.txt` and leave `Stable tag:` as it is.
-2. Open the **Actions** tab, click **Update WordPress.org page text**, then **Run workflow**. Pick the plugin and run it.
+1. Change the plugin's `readme.txt` or images and leave `Stable tag:` as it is.
+2. Open the **Actions** tab, click **Update WordPress.org page**, then **Run workflow**. Pick the plugin and run it.
 
-It sends only `readme.txt`, to `trunk` and to the current version's folder. It stops if the Stable tag isn't the version that is live now.
+It sends `readme.txt` (to `trunk` and to the current version's folder) and any changed images, and no plugin code. It never deletes an image there. It stops if the Stable tag isn't the version that is live now.
 
 ### Release tags for each plugin
 

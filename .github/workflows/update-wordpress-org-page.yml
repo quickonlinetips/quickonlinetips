@@ -1,19 +1,20 @@
-# Updates only the text of a plugin's WordPress.org page (its readme.txt).
+# Updates only a plugin's WordPress.org page: its text (readme.txt) and its
+# images (banner, icon and screenshots).
 # No new version, so nobody using the plugin gets an update.
 #
-# How to use it: Actions tab > Update WordPress.org page text > Run workflow.
+# How to use it: Actions tab > Update WordPress.org page > Run workflow.
 #
 # It sends readme.txt to trunk and to the folder of the version that is live
-# now, and nothing else. It stops if the readme's Stable tag is not the live
+# now, plus any changed images, and no plugin code. It stops if the readme's Stable tag is not the live
 # version. For new code, publish a release instead (see plugins/RELEASING.md).
 
-name: Update WordPress.org page text
+name: Update WordPress.org page
 
 on:
   workflow_dispatch:
     inputs:
       plugin:
-        description: "Plugin whose page text to update"
+        description: "Plugin whose page to update"
         required: true
         type: choice
         options:
@@ -46,7 +47,7 @@ jobs:
       - name: Get the SVN tool
         run: command -v svn || (sudo apt-get update -qq && sudo apt-get install -y -qq subversion)
 
-      - name: Send readme.txt to WordPress.org
+      - name: Send the page to WordPress.org
         env:
           SLUG: ${{ inputs.plugin }}
           DRY_RUN: ${{ inputs.dry_run }}

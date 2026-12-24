@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Sends one plugin's readme.txt to WordPress.org without a new version.
+# Sends one plugin's readme.txt and page images (banner, icon, screenshots)
+# to WordPress.org without a new version. Never deletes an image there.
 # Run by .github/workflows/update-wordpress-org-page.yml.
 set -euo pipefail
 
-README="$PWD/plugins/$SLUG/readme.txt"
+DIR="$PWD/plugins/$SLUG"
+README="$DIR/readme.txt"
 URL="${SVN_BASE:-https://plugins.svn.wordpress.org}/$SLUG"
 WORK="$(mktemp -d)"
 
@@ -30,16 +32,28 @@ fi
 cp "$README" "$WORK/trunk/readme.txt"
 cp "$README" "$WORK/tags/$LIVE/readme.txt"
 
+svn update -q --set-depth files "$WORK/assets"
+shopt -s nullglob
+for img in "$DIR"/assets/*.png "$DIR"/screenshot-*.png; do
+  to="$WORK/assets/$(basename "$img")"
+  cmp -s "$img" "$to" && continue
+  cp "$img" "$to"
+  svn add -q --force "$to"
+  svn propset -q svn:mime-type image/png "$to"
+done
+
 cd "$WORK"
-svn diff
+echo "Files to send:"
+svn status -q
+svn diff trunk
 if [ -z "$(svn status -q)" ]; then
-  echo "The page text is already up to date."
+  echo "The page is already up to date."
   exit 0
 fi
 if [ "$DRY_RUN" = "true" ]; then
   echo "Test only: nothing was sent."
   exit 0
 fi
-printf '%s' "$SVN_PASSWORD" | svn commit -m "Update readme.txt for $SLUG $LIVE" \
+printf '%s' "$SVN_PASSWORD" | svn commit -m "Update the plugin page for $SLUG $LIVE" \
   --username "$SVN_USERNAME" --password-from-stdin --no-auth-cache --non-interactive
 echo "Sent. The page updates within a few minutes."

@@ -4,7 +4,7 @@ Tags: admin menu, admin sidebar, menu position, collapse menu, dashboard
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ Move the WordPress admin menu to the right, top or bottom of the screen, and cho
 == Description ==
 
 The WordPress admin menu always sits on the left. QOT Move Admin Menu lets you put it where it suits the way you work, in one click, with nothing to set up.
+
+[youtube https://www.youtube.com/watch?v=dKWJpCkDRZQ]
 
 **Where the menu can go**
 
@@ -80,6 +82,10 @@ Choose Left and "Remember" and save, or simply deactivate the plugin.
 4. The menu as a bar along the bottom, with links opening upwards.
 
 == Changelog ==
+
+= 1.0.1 =
+* Plugin page: a short video of the menu moving, and a newer screenshot of the bottom bar.
+* Nothing changes in how the plugin works.
 
 = 1.0.0 =
 * First release: move the admin menu to the left, right, top or bottom of the screen, and choose whether pages open with the menu open, collapsed to icons, or as each person last left it. Settings page with a live preview.

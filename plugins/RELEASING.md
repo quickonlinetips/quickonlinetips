@@ -35,7 +35,7 @@ For a new description, link, video, FAQ, screenshot, banner or icon on the WordP
 1. Change the plugin's `readme.txt` or images and leave `Stable tag:` as it is.
 2. Open the **Actions** tab, click **Update WordPress.org page**, then **Run workflow**. Pick the plugin and run it.
 
-It sends `readme.txt` (to `trunk` and to the current version's folder) and any changed images, and no plugin code. It never deletes an image there. It stops if the Stable tag isn't the version that is live now.
+It sends `readme.txt` (to `trunk` and to the current version's folder), any changed images and the Live Preview file (`assets/blueprints/blueprint.json`, if the plugin has one), and no plugin code. It never deletes an image there. It stops if the Stable tag isn't the version that is live now.
 
 ### Release tags for each plugin
 

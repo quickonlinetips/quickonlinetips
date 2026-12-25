@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Sends one plugin's readme.txt and page images (banner, icon, screenshots)
-# to WordPress.org without a new version. Never deletes an image there.
+# Sends one plugin's readme.txt, page images (banner, icon, screenshots) and
+# Live Preview file to WordPress.org without a new version. Never deletes an image there.
 # Run by .github/workflows/update-wordpress-org-page.yml.
 set -euo pipefail
 
@@ -41,6 +41,19 @@ for img in "$DIR"/assets/*.png "$DIR"/screenshot-*.png; do
   svn add -q --force "$to"
   svn propset -q svn:mime-type image/png "$to"
 done
+
+# The Live Preview button's file (assets/blueprints/blueprint.json), if there is one.
+BLUEPRINT="$DIR/assets/blueprints/blueprint.json"
+if [ -f "$BLUEPRINT" ]; then
+  python3 -m json.tool "$BLUEPRINT" > /dev/null
+  svn update -q --set-depth infinity "$WORK/assets/blueprints"
+  mkdir -p "$WORK/assets/blueprints"
+  to="$WORK/assets/blueprints/blueprint.json"
+  if ! cmp -s "$BLUEPRINT" "$to"; then
+    cp "$BLUEPRINT" "$to"
+    svn add -q --force "$WORK/assets/blueprints"
+  fi
+fi
 
 cd "$WORK"
 echo "Files to send:"

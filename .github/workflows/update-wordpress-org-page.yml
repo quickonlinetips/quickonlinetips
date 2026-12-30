@@ -19,6 +19,7 @@ on:
         type: choice
         options:
           - qot-move-admin-menu
+          - qot-column-colors
           - qot-code-styler
           - quick-meta-keywords
           - simple-feed-copyright

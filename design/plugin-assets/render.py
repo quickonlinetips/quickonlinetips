@@ -62,6 +62,25 @@ GREEN = "#7ee787"
 BLUE = "#79c0ff"
 ORANGE = "#ffa657"
 
+def _column_table():
+    """A small Posts list with one colour per column and two shades down the rows."""
+    cols = [("Title", 230, "#dbe9fa", "#c5d8ef", 150), ("Author", 120, "#dcf3e0", "#c5e3cb", 66),
+            ("Tags", 120, "#fcf0c8", "#efdfae", 56), ("Date", 142, "#f9dde1", "#ebc8cd", 80)]
+    out = '<div style="border-radius:10px;overflow:hidden"><div style="display:flex;background:#ffffff">'
+    for name, w, _a, _b, _l in cols:
+        out += f'<div style="width:{w}px;padding:11px 16px;font-size:18px;font-weight:bold;color:#1d2327">{name}</div>'
+    out += "</div>"
+    for row in range(5):
+        out += '<div style="display:flex">'
+        for i, (_n, w, a, b, bar) in enumerate(cols):
+            length = bar - (row * 17 + i * 11) % 34
+            ink = "#3b6ea8" if i == 0 else "#7b8494"
+            out += (f'<div style="width:{w}px;height:46px;padding:18px 16px;background:{b if row % 2 else a}">'
+                    f'<div style="height:10px;width:{length}px;border-radius:5px;background:{ink}"></div></div>')
+        out += "</div>"
+    return out + "</div>"
+
+
 PLUGINS = {
     "simple-feed-copyright": {
         "title": 'Quick <span class="g">Feed</span><br>Copyright',
@@ -179,6 +198,31 @@ PLUGINS = {
             <rect x="176" y="86" width="26" height="10" rx="5" fill="#181d2a"/>
             <rect x="176" y="106" width="26" height="10" rx="5" fill="#181d2a"/>
             <rect x="176" y="126" width="26" height="10" rx="5" fill="#181d2a"/>
+          </svg>""",
+    },
+    "qot-column-colors": {
+        "title": 'QOT <span class="g">Column</span><br>Colors',
+        "sub": "A soft colour for every column in your WordPress admin lists.",
+        "winw": 660,
+        "window": """
+          <div class="head">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <span style="margin-left:12px;font-size:20px;font-weight:bold;color:#b8c3d4">Posts</span>
+          </div>
+          <div style="padding:22px">""" + _column_table() + """</div>""",
+        "icon": f"""
+          <svg viewBox="0 0 256 256" width="256" height="256">
+            <defs><clipPath id="c"><rect x="40" y="52" width="176" height="152" rx="18"/></clipPath></defs>
+            <g clip-path="url(#c)">
+              <rect x="40" y="52" width="59" height="152" fill="{GREEN}"/>
+              <rect x="99" y="52" width="58" height="152" fill="{BLUE}"/>
+              <rect x="157" y="52" width="59" height="152" fill="{ORANGE}"/>
+              <rect x="40" y="52" width="176" height="36" fill="#e8edf5"/>
+              <rect x="40" y="126" width="176" height="39" fill="#181d2a" opacity="0.22"/>
+            </g>
+            <rect x="54" y="65" width="30" height="10" rx="5" fill="#181d2a"/>
+            <rect x="112" y="65" width="30" height="10" rx="5" fill="#181d2a"/>
+            <rect x="171" y="65" width="30" height="10" rx="5" fill="#181d2a"/>
           </svg>""",
     },
 }

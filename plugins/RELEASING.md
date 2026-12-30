@@ -46,6 +46,7 @@ It sends `readme.txt` (to `trunk` and to the current version's folder), any chan
 | Quick WordPress Version | `display-wordpress-version-2.0` |
 | QOT Code Styler | `qot-code-styler-1.0` |
 | QOT Move Admin Menu | `qot-move-admin-menu-1.0.0` |
+| QOT Column Colors | `qot-column-colors-1.0.0` |
 
 Only plugins that are live on WordPress.org are in this repo, and only they are listed here and in the deploy workflow. Plugins still being worked on live in the private repo `quickonlinetips/qot-dev`. When WordPress.org approves one, move its folder here (and delete it there) in the same step, then add it to both lists.
 

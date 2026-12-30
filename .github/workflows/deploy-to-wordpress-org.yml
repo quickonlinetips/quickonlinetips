@@ -35,6 +35,7 @@ on:
           - display-wordpress-version
           - qot-code-styler
           - qot-move-admin-menu
+          - qot-column-colors
       version:
         description: "Version to send, for example 2.0"
         required: true

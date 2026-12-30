@@ -14,6 +14,8 @@ Give each column in your Posts, Pages, Media and Users lists its own soft colour
 
 A long Posts list is a wall of white: titles, authors, categories, tags and dates all run together. QOT Column Colors gives each column its own soft background colour, so your eye finds the column it wants straight away. A slightly darker shade on every other row helps you follow one post across a wide list.
 
+[youtube https://www.youtube.com/watch?v=A2GhXUVruaU]
+
 It works as soon as you activate it, and you can change every colour.
 
 **Choose your colours**

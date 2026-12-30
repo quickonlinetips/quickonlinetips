@@ -22,7 +22,7 @@
 
 ### A bit of history
 - Started in 2004 on Blogger, moved to WordPress in 2006
-- Made four free WordPress themes and five plugins, all listed on WordPress.org:
+- Made four free WordPress themes and six plugins, all listed on WordPress.org:
 
 | Theme | Download | About | Code |
 |---|---|---|---|
@@ -38,6 +38,7 @@
 | **Display WordPress Version** | [WordPress.org](https://wordpress.org/plugins/display-wordpress-version/) | [Plugin page](https://www.quickonlinetips.com/archives/display-wordpress-version-plugin/) | [plugins/display-wordpress-version](https://github.com/quickonlinetips/quickonlinetips/tree/main/plugins/display-wordpress-version) |
 | **QOT Code Styler** | [WordPress.org](https://wordpress.org/plugins/qot-code-styler/) | [Plugin page](https://www.quickonlinetips.com/archives/qot-code-styler-wordpress-plugin/) | [plugins/qot-code-styler](https://github.com/quickonlinetips/quickonlinetips/tree/main/plugins/qot-code-styler) |
 | **QOT Move Admin Menu** | [WordPress.org](https://wordpress.org/plugins/qot-move-admin-menu/) | [Plugin page](https://www.quickonlinetips.com/archives/qot-move-admin-menu-wordpress-plugin/) | [plugins/qot-move-admin-menu](https://github.com/quickonlinetips/quickonlinetips/tree/main/plugins/qot-move-admin-menu) |
+| **QOT Column Colors** | [WordPress.org](https://wordpress.org/plugins/qot-column-colors/) | [Plugin page](https://www.quickonlinetips.com/archives/qot-column-colors-wordpress-plugin/) | [plugins/qot-column-colors](https://github.com/quickonlinetips/quickonlinetips/tree/main/plugins/qot-column-colors) |
 
 🛠️ All of them are being updated for 2026, and their code lives here on GitHub.
 
